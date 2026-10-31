@@ -17,6 +17,7 @@ type Game = {
 const GAMES: Game[] = [
   { id: "shadow-dodge", name: "Shadow Dodge", category: "Arcade", desc: "Weave through falling shards and grab shields.", src: "/catalog/shadow-dodge.html", accent: "#ff4fd8" },
   { id: "neon-breaker", name: "Neon Breaker", category: "Arcade", desc: "Smash the glowing wall, keep the ball alive.", src: "/catalog/neon-breaker.html", accent: "#19d3ff" },
+  { id: "obby-foundry", name: "Obby Foundry", category: "3D Platformer", desc: "1,020-stage 3D obby with 138 abilities, grappling and boss fights.", src: "/catalog/obby-foundry.html", accent: "#79baa2" },
   { id: "merge-2048", name: "Merge 2048", category: "Puzzle", desc: "Slide and merge tiles up to 2048.", src: "/catalog/merge-2048.html", accent: "#8b5cff" },
   { id: "reaction-rush", name: "Reaction Rush", category: "Reflex", desc: "Tap the instant it turns green.", src: "/catalog/reaction-rush.html", accent: "#19c37d" },
   { id: "neon-snake", name: "Neon Snake", category: "Arcade", desc: "Grow the snake without biting your tail.", src: "/catalog/neon-snake.html", accent: "#19c37d" },
