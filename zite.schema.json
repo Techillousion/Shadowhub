@@ -1,0 +1,417 @@
+{
+  "tables": [
+    {
+      "id": "taLms1XoUFV",
+      "sdkName": "users",
+      "name": "Users",
+      "primaryFieldId": "fqRDE2LUmmk",
+      "fields": [
+        {
+          "id": "fqRDE2LUmmk",
+          "sdkName": "base44UserId",
+          "definition": {
+            "name": "Base44 User ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fpeyizxPNGy",
+          "sdkName": "email",
+          "definition": {
+            "name": "Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fuAYGvywLik",
+          "sdkName": "fullName",
+          "definition": {
+            "name": "Full Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsJtqkRQjb9",
+          "sdkName": "role",
+          "definition": {
+            "name": "Role",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "1dbH",
+                  "label": "admin",
+                  "color": "purple"
+                },
+                {
+                  "value": "wFCM",
+                  "label": "user",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fqoWEMcbEW1",
+          "sdkName": "displayName",
+          "definition": {
+            "name": "Display Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fvxNDq7abYA",
+          "sdkName": "tagline",
+          "definition": {
+            "name": "Tagline",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fe8xLVpZbiz",
+          "sdkName": "avatar",
+          "definition": {
+            "name": "Avatar",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ft8eUH8QDZp",
+          "sdkName": "homeLane",
+          "definition": {
+            "name": "Home Lane",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fo9gN5mdnQN",
+          "sdkName": "statsJson",
+          "definition": {
+            "name": "Stats JSON",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsvdvF2AVPf",
+          "sdkName": "dailyClaimsJson",
+          "definition": {
+            "name": "Daily Claims JSON",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8o8Rccg86Y",
+          "sdkName": "createdDate",
+          "definition": {
+            "name": "Created Date",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "f4VcksAVhxi",
+          "sdkName": "updatedDate",
+          "definition": {
+            "name": "Updated Date",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fpv1k5Ktfkb",
+          "sdkName": "disabled",
+          "definition": {
+            "name": "Disabled",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fr4FFnUqXtU",
+          "sdkName": "disabledReason",
+          "definition": {
+            "name": "Disabled Reason",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1DuDKFvK7D",
+          "sdkName": "isVerified",
+          "definition": {
+            "name": "Is Verified",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fsgEjsApAPZ",
+          "sdkName": "forcePasswordReset",
+          "definition": {
+            "name": "Force Password Reset",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1zpnN7dLnm",
+          "sdkName": "collaboratorRole",
+          "definition": {
+            "name": "Collaborator Role",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fpzLFLyHjk4",
+          "sdkName": "appRole",
+          "definition": {
+            "name": "App Role",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fv4XpPvN1qa",
+          "sdkName": "isService",
+          "definition": {
+            "name": "Is Service",
+            "type": "checkbox",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "t5rmMaAypEQ",
+      "sdkName": "gameProgress",
+      "name": "GameProgress",
+      "primaryFieldId": "fuTH5o31GUV",
+      "fields": [
+        {
+          "id": "fuTH5o31GUV",
+          "sdkName": "base44RecordId",
+          "definition": {
+            "name": "Base44 Record ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3LTx53KJ5u",
+          "sdkName": "gameId",
+          "definition": {
+            "name": "Game ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fpbLdZHFw3i",
+          "sdkName": "highScore",
+          "definition": {
+            "name": "High Score",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "foxsXqWRcc6",
+          "sdkName": "totalScore",
+          "definition": {
+            "name": "Total Score",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fqjAVKCiyJz",
+          "sdkName": "plays",
+          "definition": {
+            "name": "Plays",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fhbTG1i2NDs",
+          "sdkName": "wins",
+          "definition": {
+            "name": "Wins",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fuvoRmWrw5X",
+          "sdkName": "secondsPlayed",
+          "definition": {
+            "name": "Seconds Played",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f1TLhppwWpf",
+          "sdkName": "bestLevel",
+          "definition": {
+            "name": "Best Level",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fxn4ybwSAj9",
+          "sdkName": "lastPlayed",
+          "definition": {
+            "name": "Last Played",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        },
+        {
+          "id": "fsVFWoZZ3LF",
+          "sdkName": "saveDataJson",
+          "definition": {
+            "name": "Save Data JSON",
+            "type": "long_text",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tvYMmLDzNij",
+      "sdkName": "runLog",
+      "name": "RunLog",
+      "primaryFieldId": "f8UBDYVvzF1",
+      "fields": [
+        {
+          "id": "f8UBDYVvzF1",
+          "sdkName": "base44RecordId",
+          "definition": {
+            "name": "Base44 Record ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f31AtLukPG3",
+          "sdkName": "gameId",
+          "definition": {
+            "name": "Game ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftSEKcWfpya",
+          "sdkName": "gameName",
+          "definition": {
+            "name": "Game Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9VFAJUEsX8",
+          "sdkName": "score",
+          "definition": {
+            "name": "Score",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fi9qj6kdwq7",
+          "sdkName": "level",
+          "definition": {
+            "name": "Level",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "fsZ7FU12vGN",
+          "sdkName": "seconds",
+          "definition": {
+            "name": "Seconds",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f84deYB2P2v",
+          "sdkName": "won",
+          "definition": {
+            "name": "Won",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbWVkwVtceB",
+          "sdkName": "note",
+          "definition": {
+            "name": "Note",
+            "type": "long_text",
+            "template": {}
+          }
+        }
+      ]
+    }
+  ]
+}
