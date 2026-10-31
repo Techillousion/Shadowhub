@@ -37,21 +37,18 @@ export default createEndpoint({
           collaboratorRole: null,
           appRole: 'user',
           isService: false,
-          gameProgress: null,
-          runLog: null,
           tokens: 100,
           inventoryJson: JSON.stringify(['accent-violet']),
           equippedJson: '{}',
           unlockedGamesJson: '[]',
-          aiAgents: null,
         },
       });
     }
 
     const [g, r, m] = await Promise.all([
       zite.gameProgress.findAll({ filters: { owner: profile.id }, limit: 500 }),
-      zite.runLog.findAll({ filters: { owner: profile.id }, sort: [{ field: 'created_at', direction: 'desc' }], limit: 100 }),
-      zite.agentMessages.findAll({ filters: { userEmail: email }, sort: [{ field: 'created_at', direction: 'asc' }], limit: 200 }),
+      zite.runLog.findAll({ filters: { owner: profile.id }, limit: 100 }),
+      zite.agentMessages.findAll({ filters: { userEmail: email }, sort: [{ field: 'createdAt', direction: 'asc' }], limit: 200 }),
     ]);
 
     return {
