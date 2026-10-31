@@ -200,6 +200,34 @@
             "type": "checkbox",
             "template": {}
           }
+        },
+        {
+          "id": "fbFauRwyuGk",
+          "sdkName": "gameProgress",
+          "definition": {
+            "name": "GameProgress",
+            "type": "linked_record",
+            "template": {
+              "tableId": "t5rmMaAypEQ",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "f9Uj2bRytYk"
+            }
+          }
+        },
+        {
+          "id": "fqo8CaGEbEU",
+          "sdkName": "runLog",
+          "definition": {
+            "name": "RunLog",
+            "type": "linked_record",
+            "template": {
+              "tableId": "tvYMmLDzNij",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "fqLASZRQKMy"
+            }
+          }
         }
       ]
     },
@@ -321,6 +349,20 @@
             "type": "long_text",
             "template": {}
           }
+        },
+        {
+          "id": "f9Uj2bRytYk",
+          "sdkName": "owner",
+          "definition": {
+            "name": "Owner",
+            "type": "linked_record",
+            "template": {
+              "tableId": "taLms1XoUFV",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "fbFauRwyuGk"
+            }
+          }
         }
       ]
     },
@@ -409,6 +451,154 @@
             "name": "Note",
             "type": "long_text",
             "template": {}
+          }
+        },
+        {
+          "id": "fqLASZRQKMy",
+          "sdkName": "owner",
+          "definition": {
+            "name": "Owner",
+            "type": "linked_record",
+            "template": {
+              "tableId": "taLms1XoUFV",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "fqo8CaGEbEU"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ttmjX4X8ubC",
+      "sdkName": "aiAgents",
+      "name": "AI Agents",
+      "primaryFieldId": "fcXEVeHeQmG",
+      "fields": [
+        {
+          "id": "fcXEVeHeQmG",
+          "sdkName": "agentId",
+          "definition": {
+            "name": "Agent ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fivn5Kr8JAJ",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "foaEqRgk3h4",
+          "sdkName": "role",
+          "definition": {
+            "name": "Role",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fgcaX2b45h7",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fjmA633CDfs",
+          "sdkName": "systemPrompt",
+          "definition": {
+            "name": "System Prompt",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fcAG3YRNUoK",
+          "sdkName": "sourceFile",
+          "definition": {
+            "name": "Source File",
+            "type": "single_line_text",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tnSgthGLNUF",
+      "sdkName": "agentMessages",
+      "name": "Agent Messages",
+      "primaryFieldId": "fjjUh13bXDJ",
+      "fields": [
+        {
+          "id": "fjjUh13bXDJ",
+          "sdkName": "message",
+          "definition": {
+            "name": "Message",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fidb6b1dBR9",
+          "sdkName": "agentId",
+          "definition": {
+            "name": "Agent ID",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1rzM9afrEC",
+          "sdkName": "sender",
+          "definition": {
+            "name": "Sender",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "aoPR",
+                  "label": "player",
+                  "color": "purple"
+                },
+                {
+                  "value": "ebMc",
+                  "label": "agent",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "f7VSjZKBJzE",
+          "sdkName": "userEmail",
+          "definition": {
+            "name": "User Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fkHEgycX5HC",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
+            "type": "datetime",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
           }
         }
       ]

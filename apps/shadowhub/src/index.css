@@ -1,0 +1,5 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+:root{color-scheme:dark;--background:246 35% 5%;--foreground:220 35% 96%;--card:246 30% 8%;--card-foreground:220 35% 96%;--popover:246 30% 8%;--popover-foreground:220 35% 96%;--primary:258 100% 68%;--primary-foreground:0 0% 100%;--secondary:246 25% 14%;--secondary-foreground:220 35% 96%;--muted:246 20% 14%;--muted-foreground:230 15% 65%;--accent:246 25% 16%;--accent-foreground:220 35% 96%;--destructive:0 70% 55%;--destructive-foreground:0 0% 100%;--border:246 22% 18%;--input:246 22% 18%;--ring:258 100% 68%;--radius:.8rem;--font-sans:Inter,ui-sans-serif,system-ui,sans-serif;--font-mono:ui-monospace,SFMono-Regular,monospace}
+html{background:#080711;scroll-behavior:smooth}body{margin:0;background:#080711;color:#f8f7ff;font-family:Inter,ui-sans-serif,system-ui,sans-serif;min-height:100vh}*{box-sizing:border-box}button,input,select{font:inherit}button{cursor:pointer}::selection{background:#8b5cff66;color:white}::-webkit-scrollbar{width:9px}::-webkit-scrollbar-thumb{background:#8b5cff66;border-radius:9px}
