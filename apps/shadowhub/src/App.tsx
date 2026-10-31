@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import { useMusic } from "./hooks/useMusic";
 import { Tools } from "./components/Tools";
+import { Achievements } from "./components/Achievements";
 
 type Game = {
   id: string; name: string; category: string; desc: string;
@@ -62,7 +63,7 @@ const AVATARS = ["🌑", "🦊", "👾", "🛸", "🐉", "⚡", "🔮", "🌸", 
 const NAV: [string, string, any][] = [
   ["home", "Home", Home], ["library", "Library", Gamepad2], ["catalog", "Catalog", BookOpen],
   ["store", "Store", ShoppingBag], ["tools", "Tools", Wrench], ["browser", "Browser", Globe],
-  ["council", "Council", Bot], ["profile", "Profile", User],
+  ["council", "Council", Bot], ["achievements", "Achievements", Trophy], ["profile", "Profile", User],
 ];
 
 type Page = typeof NAV[number][0] | "game";
@@ -363,6 +364,22 @@ export default function App() {
           )}
 
           {page === "tools" && <div className="fadeup"><Tools /></div>}
+
+          {page === "achievements" && (
+            <div className="fadeup">
+              <Achievements
+                stats={{
+                  totalRuns,
+                  totalScore,
+                  played,
+                  tokens,
+                  level,
+                  bestSingle: Math.max(0, ...progress.map((p) => p.highScore || 0), ...runs.map((r) => r.score || 0)),
+                  wins: runs.filter((r) => r.won).length,
+                }}
+              />
+            </div>
+          )}
 
           {page === "browser" && (
             <div className="space-y-4 fadeup">
