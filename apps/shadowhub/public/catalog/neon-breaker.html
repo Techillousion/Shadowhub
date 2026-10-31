@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Neon Breaker</title>
+    <style>
+      :root{color-scheme:dark}*{box-sizing:border-box}
+      body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 100% at 50% 0%,#0f1030 0%,#0a0712 55%,#030208 100%);font-family:ui-sans-serif,system-ui,sans-serif;color:#eafaff}
+      h1{font-size:14px;letter-spacing:.42em;text-transform:uppercase;margin:0 0 10px;color:#8ff0ff;font-weight:600;text-align:center}
+      .bar{display:flex;justify-content:space-between;width:440px;margin:0 auto 8px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#7a90b4}
+      canvas{border-radius:16px;border:1px solid rgba(80,220,255,.25);background:#05060f;box-shadow:0 30px 80px -40px #19d3ff;display:block;touch-action:none}
+      .hint{margin-top:12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5a6a90;text-align:center}
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>Neon Breaker</h1>
+      <div class="bar"><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span></div>
+      <canvas id="c" width="440" height="520"></canvas>
+      <p class="hint">Move with ← → or drag · clear every brick</p>
+    </div>
+    <script>
+      const c=document.getElementById('c'),ctx=c.getContext('2d'),scoreEl=document.getElementById('score'),livesEl=document.getElementById('lives');
+      const pal=['#19d3ff','#8b5cff','#19c37d','#f5a623','#ff4fd8'];
+      let paddle,ball,bricks,score,lives,over,win,targetX=null,keys={};
+      function build(){paddle={x:c.width/2-40,w:80,h:12,y:c.height-30};ball={x:c.width/2,y:c.height-50,vx:3.2,vy:-3.2,r:7};bricks=[];const cols=8,rows=5,bw=(c.width-40)/cols;for(let r=0;r<rows;r++)for(let col=0;col<cols;col++)bricks.push({x:20+col*bw,y:50+r*24,w:bw-6,h:16,c:pal[r%pal.length],dead:false});score=0;lives=3;over=false;win=false;scoreEl.textContent='0';livesEl.textContent='3';}
+      function update(){if(over||win)return;if(keys.ArrowLeft)paddle.x-=7;if(keys.ArrowRight)paddle.x+=7;if(targetX!==null)paddle.x+=(targetX-paddle.w/2-paddle.x)*.3;paddle.x=Math.max(0,Math.min(c.width-paddle.w,paddle.x));
+        ball.x+=ball.vx;ball.y+=ball.vy;if(ball.x<ball.r||ball.x>c.width-ball.r)ball.vx*=-1;if(ball.y<ball.r)ball.vy*=-1;
+        if(ball.y>c.height){lives--;livesEl.textContent=Math.max(0,lives);if(lives<=0){over=true}else{ball.x=c.width/2;ball.y=c.height-50;ball.vy=-Math.abs(ball.vy)}}
+        if(ball.y+ball.r>paddle.y&&ball.x>paddle.x&&ball.x<paddle.x+paddle.w&&ball.vy>0){ball.vy=-Math.abs(ball.vy);const hit=(ball.x-(paddle.x+paddle.w/2))/(paddle.w/2);ball.vx=hit*4.5;}
+        for(const b of bricks){if(b.dead)continue;if(ball.x>b.x&&ball.x<b.x+b.w&&ball.y>b.y&&ball.y<b.y+b.h){b.dead=true;ball.vy*=-1;score+=10;scoreEl.textContent=score;}}
+        if(bricks.every(b=>b.dead))win=true;}
+      function draw(){ctx.clearRect(0,0,c.width,c.height);for(const b of bricks){if(b.dead)continue;ctx.fillStyle=b.c;ctx.shadowColor=b.c;ctx.shadowBlur=12;ctx.fillRect(b.x,b.y,b.w,b.h)}ctx.shadowBlur=0;
+        ctx.fillStyle='#eafaff';ctx.shadowColor='#8ff0ff';ctx.shadowBlur=18;ctx.fillRect(paddle.x,paddle.y,paddle.w,paddle.h);ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fill();ctx.shadowBlur=0;
+        if(over||win){ctx.fillStyle='rgba(3,2,8,.82)';ctx.fillRect(0,0,c.width,c.height);ctx.textAlign='center';ctx.fillStyle='#eafaff';ctx.font='600 20px system-ui';ctx.fillText(win?'Wall cleared!':'Out of lives',c.width/2,c.height/2-4);ctx.fillStyle='#8aa0c2';ctx.font='12px system-ui';ctx.fillText('Score '+score+' · press space to restart',c.width/2,c.height/2+22)}}
+      function loop(){update();draw();requestAnimationFrame(loop)}
+      document.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();if(over||win)build()}});
+      document.addEventListener('keyup',e=>{keys[e.key]=false});
+      const mv=x=>{const r=c.getBoundingClientRect();targetX=((x-r.left)/r.width)*c.width};
+      c.addEventListener('mousemove',e=>mv(e.clientX));
+      c.addEventListener('touchmove',e=>{mv(e.touches[0].clientX);e.preventDefault()},{passive:false});
+      c.addEventListener('touchstart',e=>{if(over||win)build();mv(e.touches[0].clientX)},{passive:true});
+      build();loop();
+    </script>
+  </body>
+</html>

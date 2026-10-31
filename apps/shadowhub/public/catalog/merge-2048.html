@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Merge 2048</title>
+    <style>
+      :root{color-scheme:dark}*{box-sizing:border-box}
+      body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:radial-gradient(120% 100% at 50% 0%,#1a1030 0%,#0a0712 55%,#030208 100%);font-family:ui-sans-serif,system-ui,"Segoe UI",sans-serif;color:#f3eaff}
+      h1{font-size:14px;letter-spacing:.42em;text-transform:uppercase;margin:0 0 10px;color:#c9b6ff;font-weight:600;text-align:center}
+      .bar{display:flex;justify-content:space-between;width:340px;margin:0 auto 10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#9184b4}
+      #board{width:340px;height:340px;background:#120b22;border-radius:18px;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:10px;border:1px solid rgba(160,120,255,.25);box-shadow:0 30px 80px -40px #8b5cff}
+      .cell{border-radius:12px;background:rgba(255,255,255,.04);display:grid;place-items:center;font-weight:700;font-size:26px;transition:transform .09s}
+      .pop{transform:scale(1.12)}
+      .hint{margin-top:12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#6c6390;text-align:center}
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>Merge 2048</h1>
+      <div class="bar"><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span></div>
+      <div id="board"></div>
+      <p class="hint">Arrow keys / swipe · merge tiles to 2048</p>
+    </div>
+    <script>
+      const N=4,board=document.getElementById('board'),scoreEl=document.getElementById('score'),bestEl=document.getElementById('best');
+      let grid,score=0,best=0;const colors={2:'#3a2d5e',4:'#4a2d6e',8:'#6a2d8e',16:'#8b5cff',32:'#a26bff',64:'#b368ff',128:'#19d3c5',256:'#19c37d',512:'#f5a623',1024:'#ff6bd6',2048:'#ff4fd8'};
+      function init(){grid=Array.from({length:N},()=>Array(N).fill(0));score=0;add();add();draw();}
+      function add(){const e=[];grid.forEach((r,y)=>r.forEach((v,x)=>{if(!v)e.push([x,y])}));if(!e.length)return;const [x,y]=e[Math.floor(Math.random()*e.length)];grid[y][x]=Math.random()<.9?2:4;}
+      function draw(){board.innerHTML='';for(let y=0;y<N;y++)for(let x=0;x<N;x++){const v=grid[y][x],d=document.createElement('div');d.className='cell pop';if(v){d.textContent=v;d.style.background=colors[v]||'#ff4fd8';d.style.fontSize=v>=1024?'20px':v>=128?'22px':'26px'}board.appendChild(d);setTimeout(()=>d.classList.remove('pop'),90)}scoreEl.textContent=score;bestEl.textContent=best;}
+      function slide(row){let a=row.filter(v=>v);for(let i=0;i<a.length-1;i++){if(a[i]===a[i+1]){a[i]*=2;score+=a[i];a.splice(i+1,1)}}while(a.length<N)a.push(0);return a;}
+      function rot(g){const n=g.map(r=>r.slice());const o=Array.from({length:N},()=>Array(N).fill(0));for(let y=0;y<N;y++)for(let x=0;x<N;x++)o[x][N-1-y]=n[y][x];return o;}
+      function move(dir){let g=grid.map(r=>r.slice());for(let i=0;i<dir;i++)g=rot(g);g=g.map(slide);for(let i=0;i<(4-dir)%4;i++)g=rot(g);const moved=JSON.stringify(g)!==JSON.stringify(grid);grid=g;if(moved){add();best=Math.max(best,score);draw();if(lost())setTimeout(()=>alert('No moves left! Score '+score),120)}}
+      function lost(){for(let y=0;y<N;y++)for(let x=0;x<N;x++){if(!grid[y][x])return false;if(x<N-1&&grid[y][x]===grid[y][x+1])return false;if(y<N-1&&grid[y][x]===grid[y+1][x])return false}return true;}
+      const map={ArrowLeft:0,ArrowUp:1,ArrowRight:2,ArrowDown:3};
+      document.addEventListener('keydown',e=>{if(map[e.key]!==undefined){e.preventDefault();move(map[e.key])}});
+      let sx,sy;board.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+      board.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>Math.abs(dy))move(dx>0?2:0);else move(dy>0?3:1)});
+      init();
+    </script>
+  </body>
+</html>

@@ -1,90 +1,536 @@
-import {useEffect,useState} from "react";
-import {useAuth,loginWithRedirect,logout} from "zitejs/auth";
-import {zite} from "zitejs/db";
-import {Home,Gamepad2,BookOpen,ShoppingBag,User,Globe,Bot,Trophy,Search,Play,LogOut,ArrowLeft,Shield,Compass,Zap,Activity,ExternalLink,Download} from "lucide-react";
-const games=[
-{id:"neon-breaker",name:"Neon Breaker",category:"Arcade",desc:"Break the neon wall and keep the ball alive."},
-{id:"star-drift",name:"Star Drift",category:"Arcade",desc:"Pilot through a hostile starfield."},
-{id:"grid-runner",name:"Grid Runner",category:"Arcade",desc:"Collect energy without crossing your trail."},
-{id:"pulse-pong",name:"Pulse Pong",category:"Arcade",desc:"A fast duel against an adaptive paddle."},
-{id:"gravity-flip",name:"Gravity Flip",category:"Arcade",desc:"Flip gravity through shifting obstacles."},
-{id:"reaction-rush",name:"Reaction Rush",category:"Reflex",desc:"React to the signal, not the countdown."},
-{id:"stack-tower",name:"Stack Tower",category:"Arcade",desc:"Build a tower with precise drops."},
-{id:"merge-2048",name:"Merge 2048",category:"Puzzle",desc:"Merge matching tiles to reach the highest value."},
-{id:"echo-memory",name:"Echo Memory",category:"Puzzle",desc:"Remember the sequence and repeat it."},
-{id:"cipher-break",name:"Cipher Break",category:"Puzzle",desc:"Crack the hidden code using logic."},
-{id:"lights-out",name:"Lights Out",category:"Puzzle",desc:"Turn every light off in as few moves as possible."},
-{id:"vector-tactics",name:"Vector Tactics",category:"Strategy",desc:"Outthink the tactical grid opponent."},
-{id:"minefield",name:"Minefield",category:"Strategy",desc:"Reveal safe cells and mark mines."},
-{id:"chroma-breach",name:"Chroma Breach",category:"Exclusive",desc:"A wave shooter shaped by your loadout.",locked:true},
-{id:"adaptive-reflex",name:"Adaptive Reflex",category:"Exclusive",desc:"A target trainer that adapts to your accuracy.",locked:true},
-{id:"the-visitor",name:"The Visitor",category:"Exclusive",desc:"An atmospheric narrative trial.",locked:true},
-{id:"growing-games",name:"Growing Games",category:"Exclusive",desc:"Care for a mutation garden.",locked:true}
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useAuth, loginWithRedirect, logout } from "zitejs/auth";
+import { bootstrap, recordRun, saveProfile, claimQuest, purchase, aiChat } from "zitejs/api";
+import {
+  Home, Gamepad2, BookOpen, ShoppingBag, User, Globe, Bot, Trophy, Search, Play,
+  LogOut, ArrowLeft, ExternalLink, Download, Wrench, Music, Music2, Sparkles,
+  Flame, Target, Loader2, Send, Shield, Zap,
+} from "lucide-react";
+import { useMusic } from "./hooks/useMusic";
+import { Tools } from "./components/Tools";
+
+type Game = {
+  id: string; name: string; category: string; desc: string;
+  src?: string; locked?: boolean; accent: string;
+};
+
+const GAMES: Game[] = [
+  { id: "shadow-dodge", name: "Shadow Dodge", category: "Arcade", desc: "Weave through falling shards and grab shields.", src: "/catalog/shadow-dodge.html", accent: "#ff4fd8" },
+  { id: "neon-breaker", name: "Neon Breaker", category: "Arcade", desc: "Smash the glowing wall, keep the ball alive.", src: "/catalog/neon-breaker.html", accent: "#19d3ff" },
+  { id: "merge-2048", name: "Merge 2048", category: "Puzzle", desc: "Slide and merge tiles up to 2048.", src: "/catalog/merge-2048.html", accent: "#8b5cff" },
+  { id: "reaction-rush", name: "Reaction Rush", category: "Reflex", desc: "Tap the instant it turns green.", src: "/catalog/reaction-rush.html", accent: "#19c37d" },
+  { id: "neon-snake", name: "Neon Snake", category: "Arcade", desc: "Grow the snake without biting your tail.", src: "/catalog/neon-snake.html", accent: "#19c37d" },
+  { id: "orbit-breaker", name: "Orbit Breaker", category: "Arcade", desc: "Break orbits in a gravity well.", src: "/catalog/orbit-breaker.html", accent: "#f5a623" },
+  { id: "void-stack", name: "Void Stack", category: "Puzzle", desc: "Stack blocks with perfect timing.", src: "/catalog/void-stack.html", accent: "#b368ff" },
+  { id: "foxlife", name: "Foxlife 3D", category: "Adventure", desc: "A roaming 3D fox sandbox.", src: "/games/foxlife.html", accent: "#ff8a3d" },
+  { id: "eaglercraft", name: "Eaglercraft", category: "Sandbox", desc: "The browser voxel sandbox — load from the official web build.", accent: "#5bbf6a" },
+  { id: "chroma-breach", name: "Chroma Breach", category: "Exclusive", desc: "A wave shooter shaped by your loadout.", locked: true, accent: "#ff4f6d" },
+  { id: "the-visitor", name: "The Visitor", category: "Exclusive", desc: "An atmospheric narrative trial.", locked: true, accent: "#9a7bff" },
+  { id: "growing-games", name: "Growing Games", category: "Exclusive", desc: "Care for a mutation garden.", locked: true, accent: "#19c37d" },
 ];
-const agents=[
-{id:"shadow_guide",name:"Warden",role:"General guide",desc:"Answers questions about Shadowhub and your progress."},
-{id:"game_scout",name:"Scout",role:"Game discovery",desc:"Suggests games based on your history."},
-{id:"strategy_coach",name:"Coach",role:"Strategy",desc:"Gives game-specific tips and milestones."},
-{id:"save_linker",name:"Weaver",role:"Save support",desc:"Helps diagnose save and account issues."}
+
+const AGENTS = [
+  { id: "shadow_guide", name: "Warden", role: "General guide", desc: "Knows the hub and your progress." },
+  { id: "game_scout", name: "Scout", role: "Game discovery", desc: "Suggests what to play next." },
+  { id: "strategy_coach", name: "Coach", role: "Strategy", desc: "Sets measurable goals and tips." },
+  { id: "save_linker", name: "Weaver", role: "Save support", desc: "Diagnoses save and account questions." },
 ];
-const questDefs=[{id:"first_run",name:"First contact",desc:"Finish your first run.",target:1,reward:30,metric:"plays"},{id:"five_runs",name:"Warming up",desc:"Log five runs total.",target:5,reward:60,metric:"plays"},{id:"try_three",name:"Explorer",desc:"Try three different games.",target:3,reward:50,metric:"games"},{id:"score_2k",name:"Point hunter",desc:"Bank 2,000 total points.",target:2000,reward:80,metric:"score"}];
-const cosmetics:[string,string,number][]=[["accent-cyan","Cyan accent",80],["accent-pink","Pink accent",80],["accent-lime","Lime accent",120],["frame-neon","Neon frame",100],["frame-aurora","Aurora frame",220],["title-ace","Ace title",160],["title-legend","Legend title",320],["shard-multi","Multi-Shot Shard",260],["shard-shield","Shield Shard",260]];
-type Page="home"|"library"|"catalog"|"store"|"profile"|"browser"|"council"|"game";
-export default function App(){
- const {user,isLoading}=useAuth();
- const [profile,setProfile]=useState<any>(null),[progress,setProgress]=useState<any[]>([]),[runs,setRuns]=useState<any[]>([]);
- const [page,setPage]=useState<Page>("home"),[game,setGame]=useState<any>(games[0]),[filter,setFilter]=useState("All"),[query,setQuery]=useState(""),[sort,setSort]=useState("recent");
- const [toast,setToast]=useState(""),[name,setName]=useState(""),[tagline,setTagline]=useState(""),[browser,setBrowser]=useState("https://example.com"),[agent,setAgent]=useState("shadow_guide"),[message,setMessage]=useState(""),[chat,setChat]=useState<any[]>([]);
- const [score,setScore]=useState(0),[started,setStarted]=useState(false),[finished,setFinished]=useState(false);
- const notify=(s:string)=>{setToast(s);window.setTimeout(()=>setToast(""),2400);};
- const refresh=async()=>{
-  if(!user?.email)return;
-  try{
-   let p=await zite.users.findOne({filters:{email:user.email}});
-   if(!p)p=await zite.users.create({record:{base44UserId:null,email:user.email,fullName:user.name||user.email,role:"user",displayName:user.firstName||user.name||"Pilot",tagline:"Ready for the next run.",avatar:"🌑",homeLane:"gateway",statsJson:"{}",dailyClaimsJson:"{}",createdDate:new Date(),updatedDate:new Date(),disabled:false,disabledReason:null,isVerified:true,forcePasswordReset:false,collaboratorRole:null,appRole:"user",isService:false,gameProgress:null,runLog:null,tokens:0,inventoryJson:JSON.stringify(["accent-violet"]),equippedJson:"{}",unlockedGamesJson:"[]"} as any});
-   setProfile(p);setName(p.displayName||p.fullName||"Pilot");setTagline(p.tagline||"Ready for the next run.");
-   const [g,r,m]=await Promise.all([zite.gameProgress.findAll({filters:{owner:p.id},limit:500}),zite.runLog.findAll({filters:{owner:p.id},sort:[{field:"created_at",direction:"desc"}],limit:100}),zite.agentMessages.findAll({filters:{userEmail:user.email},sort:[{field:"created_at",direction:"asc"}],limit:100})]);
-   setProgress(g.records||[]);setRuns(r.records||[]);setChat((m.records||[]).map(x=>({agent:agents.find(a=>a.id===x.agentId)?.name||"Warden",from:x.sender==="player"?"you":"agent",text:x.message||""})));
-  }catch(e){console.error(e);notify("Could not load your profile.");}
- };
- useEffect(()=>{refresh();},[user?.email]);
- const totalRuns=progress.reduce((n,p)=>n+(p.plays||0),0),totalScore=progress.reduce((n,p)=>n+(p.totalScore||0),0),played=progress.filter(p=>(p.plays||0)>0).length;
- const recordRun=async(won:boolean)=>{
-  if(!profile)return;
-  const old=progress.find(p=>p.gameId===game.id);
-  const rec={base44RecordId:old?.base44RecordId||null,gameId:game.id,highScore:Math.max(old?.highScore||0,score),totalScore:(old?.totalScore||0)+score,plays:(old?.plays||0)+1,wins:(old?.wins||0)+(won?1:0),secondsPlayed:0,bestLevel:old?.bestLevel||1,lastPlayed:new Date().toISOString(),saveDataJson:"{}",owner:profile.id};
-  try{if(old)await zite.gameProgress.update({id:old.id,record:rec});else await zite.gameProgress.create({record:rec});
-   await zite.runLog.create({record:{base44RecordId:null,gameId:game.id,gameName:game.name,score,level:1,seconds:0,won,note:"Shadowhub run",owner:profile.id}}); await zite.users.update({id:profile.id,record:{tokens:(profile.tokens||0)+10} as any});
-   setFinished(true);await refresh();notify("Your run was saved.");
-  }catch(e){console.error(e);notify("Could not save the run.");}
- };
- const claimQuest=async(q:any)=>{if(!profile)return;let state:any={};try{state=JSON.parse(profile.dailyClaimsJson||"{}")}catch{};const today=new Date().toISOString().slice(0,10);const ids=state.date===today?state.ids||[]:[];if(ids.includes(q.id)){notify("Already claimed today.");return;}const value=q.metric==="plays"?totalRuns:q.metric==="games"?played:totalScore;if(value<q.target){notify("Quest not complete yet.");return;}await zite.users.update({id:profile.id,record:{tokens:(profile.tokens||0)+q.reward,dailyClaimsJson:JSON.stringify({date:today,ids:[...ids,q.id]})} as any});await refresh();notify("Quest claimed: +"+q.reward+" tokens.");};
- const updateProfile=async()=>{if(!profile)return;await zite.users.update({id:profile.id,record:{displayName:name,fullName:name,tagline,updatedDate:new Date()}});notify("Profile saved.");refresh();};
- const send=async()=>{if(!message.trim())return;const q=message.trim(),a=agents.find(x=>x.id===agent)?.name||"Warden";let answer="I can help with the game library, saves, quests, store, profile, and browser. You have "+totalRuns+" runs across "+played+" games.";
-  if(agent==="game_scout")answer=progress.length?"Your play history is loaded. Try a different title in the same category as your most-played game, then explore a new category.":"Start with Neon Breaker for a quick arcade run, then try Growing Games.";
-  if(agent==="strategy_coach")answer="Choose one measurable goal for your next run: beat your best score by 10%, then repeat the same opening strategy.";
-  if(agent==="save_linker")answer="Your saves are attached to the signed-in account. Use the same Zite sign-in email on every device. Never share passwords or recovery codes.";
-  setChat(c=>[...c,{agent:a,from:"you",text:q},{agent:a,from:"agent",text:answer}]);setMessage("");if(user?.email){await zite.agentMessages.create({record:{message:q,agentId:agent,sender:"player",userEmail:user.email,createdAt:new Date()}});await zite.agentMessages.create({record:{message:answer,agentId:agent,sender:"agent",userEmail:user.email,createdAt:new Date()}});}
- };
- if(isLoading)return <div className="min-h-screen grid place-items-center bg-[#080711] text-white">Opening Shadowhub…</div>;
- if(!user)return <div className="min-h-screen grid place-items-center bg-[#080711] p-6 text-white"><div className="max-w-lg rounded-3xl border border-white/10 bg-white/5 p-8"><div className="text-xs uppercase tracking-[.3em] text-violet-300">Shadowhub</div><h1 className="mt-4 text-4xl font-bold">Your games. Your progress.</h1><p className="mt-4 text-sm text-white/60">Sign in with Zite to open the migrated launcher. Base44 passwords are not transferred.</p><button onClick={()=>loginWithRedirect()} className="mt-6 rounded-xl bg-violet-500 px-5 py-3 font-semibold">Sign in / create account</button></div></div>;
- const nav:any[]=[["home","Home",Home],["library","Library",Gamepad2],["catalog","Catalog",BookOpen],["store","Store",ShoppingBag],["profile","Profile",User],["browser","Browser",Globe],["council","Council",Bot]];
- const unlockedGames=(()=>{try{return JSON.parse(profile?.unlockedGamesJson||"[]")}catch{return[]}})();
- const tile=(g:any)=><button key={g.id} onClick={()=>{if(g.locked&&!unlockedGames.includes(g.id)){setPage("store");notify("Unlock this title in the store.");return;}setGame(g);setScore(0);setStarted(false);setFinished(false);setPage("game");}} className="rounded-2xl border border-white/10 bg-white/[.035] p-4 text-left transition hover:bg-white/[.08]"><div className="text-[10px] uppercase tracking-widest text-violet-300">{g.category}</div><div className="mt-4 text-lg font-semibold">{g.name}</div><p className="mt-2 min-h-10 text-sm text-white/50">{g.desc}</p><div className="mt-4 flex justify-between text-xs text-white/40"><span>{progress.find(p=>p.gameId===g.id)?.plays||0} runs</span><span>Play →</span></div></button>;
- const title=page==="game"?game.name:(nav.find(n=>n[0]===page)?.[1]||"Shadowhub");
- return <div className="min-h-screen bg-[#080711] text-white">
- <aside className="fixed inset-y-0 left-0 hidden w-60 border-r border-white/10 bg-[#0b0a16] p-4 lg:flex lg:flex-col"><div className="flex items-center gap-3 py-3"><Gamepad2 className="text-violet-300"/><b>SHADOWHUB</b></div><div className="mt-8 space-y-1">{nav.map(([id,label,Icon])=><button key={id} onClick={()=>setPage(id)} className={"flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm "+(page===id?"bg-violet-500/20 text-violet-200":"text-white/55 hover:bg-white/5")}><Icon size={17}/>{label}</button>)}</div><div className="mt-auto rounded-xl border border-white/10 p-3"><div className="text-xs text-white/40">{user.email}</div><button onClick={()=>logout()} className="mt-3 text-xs text-white/70"><LogOut className="mr-1 inline" size={14}/> Sign out</button></div></aside>
- <main className="lg:pl-60"><header className="sticky top-0 z-20 flex items-center justify-between border-b border-white/10 bg-[#080711]/90 px-5 py-4 backdrop-blur"><div><div className="text-[10px] uppercase tracking-[.3em] text-violet-300/70">Shadowhub / {title}</div><h1 className="mt-1 text-xl font-semibold">{title}</h1></div><div className="text-right"><div className="text-xs text-white/40">✦ {profile?.tokens||0} tokens</div><b>Level {Math.floor((totalRuns*10+Math.round(totalScore/10))/250)}</b></div></header>
- <div className="mx-auto max-w-7xl space-y-6 p-4 pb-24 md:p-8">
- {page==="home"&&<><section className="rounded-3xl border border-violet-300/15 bg-gradient-to-br from-violet-900/50 to-cyan-900/20 p-8"><div className="text-xs uppercase tracking-[.3em] text-violet-200/70">Welcome back, {name}</div><h2 className="mt-3 text-4xl font-bold">Find your next high score.</h2><p className="mt-3 max-w-xl text-sm text-white/55">A dark arcade hub for quick games, persistent progress, daily challenges, and game guides.</p><button onClick={()=>setPage("library")} className="mt-6 rounded-xl bg-violet-500 px-5 py-3 font-semibold">Explore library</button></section><div className="grid gap-3 sm:grid-cols-3">{[["Total runs",totalRuns],["Total score",totalScore],["Games played",played]].map(([l,v]:any)=><div className="rounded-2xl border border-white/10 bg-white/5 p-5" key={l}><div className="text-xs text-white/45">{l}</div><div className="mt-2 text-3xl font-bold">{Number(v).toLocaleString()}</div></div>)}</div><div className="flex items-center justify-between"><h2 className="text-2xl font-semibold">Featured games</h2><button onClick={()=>setPage("library")} className="text-sm text-violet-300">View library →</button></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{games.slice(0,6).map(tile)}</div><section className="rounded-2xl border border-white/10 bg-white/[.035] p-5"><div className="flex items-center gap-2"><Trophy className="text-amber-200" size={18}/><h2 className="text-lg font-semibold">Daily quests</h2></div><p className="mt-1 text-xs text-white/45">Complete a milestone to claim tokens. Claims reset daily.</p><div className="mt-4 grid gap-3 md:grid-cols-2">{questDefs.map(q=>{let state:any={};try{state=JSON.parse(profile?.dailyClaimsJson||"{}")}catch{};const claimed=state.date===new Date().toISOString().slice(0,10)&&(state.ids||[]).includes(q.id);const value=q.metric==="plays"?totalRuns:q.metric==="games"?played:totalScore;return <div key={q.id} className="flex items-center justify-between gap-3 rounded-xl bg-black/20 p-3"><div><div className="text-sm font-medium">{q.name}</div><div className="text-xs text-white/45">{q.desc} · {value}/{q.target}</div></div><button disabled={claimed||value<q.target} onClick={()=>claimQuest(q)} className="shrink-0 rounded-lg bg-violet-500 px-3 py-2 text-xs font-semibold disabled:bg-white/10 disabled:text-white/35">{claimed?"Claimed":"Claim +"+q.reward}</button></div>})}</div></section></>}
- {page==="library"&&<><div className="flex flex-wrap gap-3"><div className="flex min-w-60 flex-1 items-center rounded-xl border border-white/10 bg-white/5 px-3"><Search size={15} className="text-white/40"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search games…" className="w-full bg-transparent p-2 text-sm outline-none"/></div><select value={filter} onChange={e=>setFilter(e.target.value)} className="rounded-xl border border-white/10 bg-[#171425] px-3 text-sm"><option>All</option>{["Arcade","Puzzle","Strategy","Exclusive","Reflex"].map(x=><option key={x}>{x}</option>)}</select><select value={sort} onChange={e=>setSort(e.target.value)} className="rounded-xl border border-white/10 bg-[#171425] px-3 text-sm"><option value="recent">Default</option><option value="az">A–Z</option></select></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{games.filter(g=>(filter==="All"||g.category===filter)&&g.name.toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==="az"?a.name.localeCompare(b.name):0).map(tile)}</div></>}
- {page==="catalog"&&<><p className="text-sm text-white/55">Downloadable single-file games and bundled experiences.</p><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[["Neon Snake","/catalog/neon-snake.html"],["Orbit Breaker","/catalog/orbit-breaker.html"],["Void Stack","/catalog/void-stack.html"],["Shadow Dodge","/catalog/shadow-dodge.html"],["Foxlife 3D","/games/foxlife.html"]].map(([n,href])=><div key={n} className="rounded-2xl border border-white/10 bg-white/5 p-5"><BookOpen className="text-violet-300"/><h3 className="mt-3 font-semibold">{n}</h3><p className="mt-2 text-sm text-white/45">Migrated single-file game asset.</p><div className="mt-4 flex gap-2"><a href={href} download className="rounded-lg bg-violet-500 px-3 py-2 text-xs font-semibold"><Download className="mr-1 inline" size={13}/> Download</a><a href={href} target="_blank" rel="noreferrer" className="rounded-lg border border-white/10 px-3 py-2 text-xs">Preview</a></div></div>)}</div><div className="rounded-2xl border border-dashed border-white/15 p-5"><h3 className="font-semibold">Local file opener</h3><input type="file" accept=".html,text/html" className="mt-3 block text-sm" onChange={e=>{const f=e.target.files?.[0];if(f)window.open(URL.createObjectURL(f),"_blank","noopener");}}/></div></>}
- {page==="store"&&<><p className="text-sm text-white/55">Spend tokens earned from completed runs. Cosmetics and exclusive games are saved to your account.</p><div className="rounded-xl border border-amber-300/20 bg-amber-300/5 p-4 text-amber-100">Wallet balance: ✦ {profile?.tokens||0}</div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{cosmetics.map(([id,n,c])=>{let inv:string[]=[];try{inv=JSON.parse(profile?.inventoryJson||"[\"accent-violet\"]")}catch{};const has=inv.includes(id);return <div key={id} className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="text-xs text-white/40">COSMETIC</div><h3 className="mt-3 font-semibold">{n}</h3><div className="mt-4 text-amber-200">✦ {c}</div><button disabled={has} onClick={async()=>{if((profile?.tokens||0)<c){notify("Not enough tokens.");return;}const next=[...inv,id];await zite.users.update({id:profile.id,record:{tokens:(profile.tokens||0)-c,inventoryJson:JSON.stringify(next)} as any});await refresh();notify(n+" unlocked.");}} className="mt-3 rounded-lg bg-violet-500 px-3 py-2 text-xs disabled:bg-white/10">{has?"Owned":"Unlock"}</button></div>})}</div><h3 className="pt-3 text-xl font-semibold">Exclusive games</h3><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{games.filter(g=>g.locked).map(g=>{let unlocked:string[]=[];try{unlocked=JSON.parse(profile?.unlockedGamesJson||"[]")}catch{};const has=unlocked.includes(g.id);return <div key={g.id} className="rounded-2xl border border-white/10 bg-white/5 p-5"><div className="text-xs text-violet-300">EXCLUSIVE</div><h3 className="mt-3 font-semibold">{g.name}</h3><p className="mt-2 text-sm text-white/50">{g.desc}</p><button disabled={has} onClick={async()=>{if((profile?.tokens||0)<500){notify("You need 500 tokens.");return;}await zite.users.update({id:profile.id,record:{tokens:(profile.tokens||0)-500,unlockedGamesJson:JSON.stringify([...unlocked,g.id])} as any});await refresh();notify(g.name+" unlocked.");}} className="mt-4 rounded-lg bg-violet-500 px-3 py-2 text-xs disabled:bg-white/10">{has?"Owned":"Unlock · 500"}</button></div>})}</div></>}
- {page==="profile"&&<div className="grid gap-5 lg:grid-cols-2"><div className="rounded-2xl border border-white/10 bg-white/5 p-6"><div className="text-5xl">{profile?.avatar||"🌑"}</div><h2 className="mt-3 text-2xl font-bold">{name}</h2><p className="mt-1 text-sm text-white/50">{tagline}</p><p className="mt-4 text-xs text-white/40">{user.email}</p></div><div className="rounded-2xl border border-white/10 bg-white/5 p-6"><h3 className="font-semibold">Edit profile</h3><label className="mt-4 block text-xs text-white/45">Display name</label><input value={name} onChange={e=>setName(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 p-3 text-sm"/><label className="mt-4 block text-xs text-white/45">Tagline</label><input value={tagline} onChange={e=>setTagline(e.target.value)} className="mt-1 w-full rounded-xl border border-white/10 bg-black/20 p-3 text-sm"/><button onClick={()=>updateProfile()} className="mt-5 rounded-xl bg-violet-500 px-4 py-3 text-sm font-semibold">Save profile</button></div><div className="lg:col-span-2 rounded-2xl border border-white/10 bg-white/5 p-5"><h3 className="font-semibold">Recent runs</h3>{runs.slice(0,10).map(r=><div key={r.id} className="flex justify-between border-b border-white/10 py-3 text-sm"><span>{r.gameName||r.gameId}</span><span>{r.score} pts</span></div>)}</div></div>}
- {page==="browser"&&<><div className="flex gap-2"><input value={browser} onChange={e=>setBrowser(e.target.value)} className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 p-3 text-sm"/><button onClick={()=>window.open(browser,"_blank","noopener")} className="rounded-xl bg-violet-500 px-4 text-sm">Open <ExternalLink className="ml-1 inline" size={13}/></button></div><iframe title="Shadow browser" src={browser} className="h-[65vh] w-full rounded-xl border border-white/10 bg-white" sandbox="allow-scripts allow-forms allow-same-origin allow-popups"/></>}
- {page==="council"&&<div className="grid gap-5 lg:grid-cols-[250px_1fr]"><div className="space-y-2">{agents.map(a=><button key={a.id} onClick={()=>setAgent(a.id)} className={"block w-full rounded-xl border p-3 text-left "+(agent===a.id?"border-violet-400 bg-violet-500/10":"border-white/10 bg-white/5")}><b>{a.name}</b><div className="text-xs text-white/45">{a.role}</div></button>)}</div><div className="flex min-h-[480px] flex-col rounded-2xl border border-white/10 bg-white/5 p-4"><h3 className="font-semibold">{agents.find(a=>a.id===agent)?.name}</h3><p className="mt-1 text-xs text-amber-200/80">Saved agent role and prompt metadata migrated. Live AI needs an OpenAI/Anthropic/Gemini connection.</p><div className="flex-1 space-y-3 py-4">{chat.filter(c=>c.agent===(agents.find(a=>a.id===agent)?.name)).map((m,i)=><div key={i} className={"max-w-[85%] rounded-xl p-3 text-sm "+(m.from==="you"?"ml-auto bg-violet-500/20":"bg-white/10")}>{m.text}</div>)}</div><form onSubmit={e=>{e.preventDefault();send();}} className="flex gap-2"><input value={message} onChange={e=>setMessage(e.target.value)} placeholder="Ask the council…" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/20 p-3 text-sm"/><button className="rounded-xl bg-violet-500 px-4">Send</button></form></div></div>}
- {page==="game"&&<><button onClick={()=>setPage("library")} className="text-sm text-white/50"><ArrowLeft className="mr-1 inline" size={14}/> Library</button><div className="rounded-3xl border border-white/10 bg-gradient-to-br from-violet-900/30 to-cyan-900/10 p-8"><div className="text-xs uppercase tracking-widest text-violet-200">{game.category}</div><h2 className="mt-3 text-3xl font-bold">{game.name}</h2><p className="mt-2 text-sm text-white/55">{game.desc}</p><div className="mt-8 rounded-2xl bg-black/30 p-8 text-center"><div className="text-xs text-white/40">SESSION SCORE</div><div className="mt-2 text-5xl font-bold text-violet-300">{score}</div>{!started&&!finished&&<button onClick={()=>setStarted(true)} className="mt-6 rounded-xl bg-violet-500 px-5 py-3"><Play className="mr-2 inline" size={14}/> Start session</button>}{started&&!finished&&<div className="mt-6 flex flex-wrap justify-center gap-2"><button onClick={()=>setScore(score+50)} className="rounded-xl border border-white/15 px-4 py-2">Score +50</button><button onClick={()=>recordRun(true)} className="rounded-xl bg-emerald-500 px-4 py-2">Finish victory</button><button onClick={()=>recordRun(false)} className="rounded-xl border border-white/15 px-4 py-2">End run</button></div>}{finished&&<div className="mt-6"><p>Run recorded to your account.</p><button onClick={()=>{setScore(0);setStarted(false);setFinished(false);}} className="mt-3 rounded-xl bg-violet-500 px-4 py-2">Play again</button></div>}</div></div></>}
- </div><nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-white/10 bg-[#0b0a16]/95 p-2 lg:hidden">{nav.map(([id,label,Icon])=><button key={id} onClick={()=>setPage(id)} className="flex flex-col items-center gap-1 px-2 py-1 text-[10px] text-white/55"><Icon size={17}/>{label}</button>)}</nav></main>
- {toast&&<div className="fixed bottom-20 right-5 z-50 rounded-xl border border-white/10 bg-[#19152a] px-4 py-3 text-sm shadow-2xl">{toast}</div>}
- </div>;
+
+const QUESTS = [
+  { id: "first_run", name: "First contact", desc: "Finish your first run.", target: 1, reward: 30, metric: "plays" },
+  { id: "five_runs", name: "Warming up", desc: "Log five runs total.", target: 5, reward: 60, metric: "plays" },
+  { id: "try_three", name: "Explorer", desc: "Try three different games.", target: 3, reward: 50, metric: "games" },
+  { id: "score_2k", name: "Point hunter", desc: "Bank 2,000 total points.", target: 2000, reward: 80, metric: "score" },
+  { id: "marathon", name: "Marathon", desc: "Log 25 runs total.", target: 25, reward: 150, metric: "plays" },
+  { id: "score_10k", name: "High roller", desc: "Bank 10,000 total points.", target: 10000, reward: 200, metric: "score" },
+];
+
+const COSMETICS: { id: string; name: string; cost: number; swatch: string }[] = [
+  { id: "accent-cyan", name: "Cyan accent", cost: 80, swatch: "#19d3ff" },
+  { id: "accent-pink", name: "Pink accent", cost: 80, swatch: "#ff4fd8" },
+  { id: "accent-lime", name: "Lime accent", cost: 120, swatch: "#19c37d" },
+  { id: "frame-neon", name: "Neon frame", cost: 100, swatch: "#8b5cff" },
+  { id: "frame-aurora", name: "Aurora frame", cost: 220, swatch: "#b368ff" },
+  { id: "title-ace", name: "Ace title", cost: 160, swatch: "#f5a623" },
+  { id: "title-legend", name: "Legend title", cost: 320, swatch: "#ff4f6d" },
+];
+
+const AVATARS = ["🌑", "🦊", "👾", "🛸", "🐉", "⚡", "🔮", "🌸", "🤖", "🎮", "🦅", "💀"];
+const NAV: [string, string, any][] = [
+  ["home", "Home", Home], ["library", "Library", Gamepad2], ["catalog", "Catalog", BookOpen],
+  ["store", "Store", ShoppingBag], ["tools", "Tools", Wrench], ["browser", "Browser", Globe],
+  ["council", "Council", Bot], ["profile", "Profile", User],
+];
+
+type Page = typeof NAV[number][0] | "game";
+
+export default function App() {
+  const { user, isLoading } = useAuth();
+  const music = useMusic();
+  const [data, setData] = useState<any>(null);
+  const [loadingData, setLoadingData] = useState(true);
+  const [page, setPage] = useState<Page>("home");
+  const [game, setGame] = useState<Game>(GAMES[0]);
+  const [toast, setToast] = useState("");
+
+  const [query, setQuery] = useState(""), [filter, setFilter] = useState("All"), [sort, setSort] = useState("recent");
+  const [name, setName] = useState(""), [tagline, setTagline] = useState(""), [avatar, setAvatar] = useState("🌑");
+  const [browserUrl, setBrowserUrl] = useState("https://wikipedia.org");
+  const [frameUrl, setFrameUrl] = useState("https://wikipedia.org");
+  const [agent, setAgent] = useState("shadow_guide"), [message, setMessage] = useState(""), [sending, setSending] = useState(false);
+  const [chat, setChat] = useState<any[]>([]);
+  const [runScore, setRunScore] = useState("");
+
+  const notify = useCallback((s: string) => { setToast(s); window.setTimeout(() => setToast(""), 2600); }, []);
+
+  const load = useCallback(async () => {
+    if (!user?.email) return;
+    setLoadingData(true);
+    try {
+      const res = await bootstrap({});
+      setData(res);
+      const p = res.profile;
+      setName(p.displayName || p.fullName || "Pilot");
+      setTagline(p.tagline || "Ready for the next run.");
+      setAvatar(p.avatar || "🌑");
+      setChat((res.chat || []).map((x: any) => ({ agentId: x.agentId, from: x.sender === "player" ? "you" : "agent", text: x.message || "" })));
+    } catch (e) {
+      console.error(e);
+      notify("Could not load your profile.");
+    } finally {
+      setLoadingData(false);
+    }
+  }, [user?.email, notify]);
+
+  useEffect(() => { if (user?.email) load(); }, [user?.email, load]);
+
+  const profile = data?.profile;
+  const progress: any[] = data?.progress || [];
+  const runs: any[] = data?.runs || [];
+  const totalRuns = progress.reduce((n, p) => n + (p.plays || 0), 0);
+  const totalScore = progress.reduce((n, p) => n + (p.totalScore || 0), 0);
+  const played = progress.filter((p) => (p.plays || 0) > 0).length;
+  const level = Math.floor((totalRuns * 10 + Math.round(totalScore / 10)) / 250) + 1;
+  const levelProg = ((totalRuns * 10 + Math.round(totalScore / 10)) % 250) / 250;
+  const tokens = profile?.tokens || 0;
+
+  const unlockedGames: string[] = useMemo(() => { try { return JSON.parse(profile?.unlockedGamesJson || "[]"); } catch { return []; } }, [profile]);
+  const inventory: string[] = useMemo(() => { try { return JSON.parse(profile?.inventoryJson || "[]"); } catch { return []; } }, [profile]);
+  const claims = useMemo(() => { try { return JSON.parse(profile?.dailyClaimsJson || "{}"); } catch { return {}; } }, [profile]);
+  const claimedToday = (id: string) => claims.date === new Date().toISOString().slice(0, 10) && (claims.ids || []).includes(id);
+
+  const openGame = (g: Game) => {
+    if (g.locked && !unlockedGames.includes(g.id)) { setPage("store"); notify("Unlock this title in the Store."); return; }
+    setGame(g); setRunScore(""); setPage("game");
+  };
+
+  const logRun = async (won: boolean) => {
+    const score = Math.max(0, parseInt(runScore || "0", 10) || 0);
+    try {
+      const r = await recordRun({ gameId: game.id, gameName: game.name, score, level: 1, seconds: 0, won });
+      await load();
+      notify(`Run saved — +${r.tokensAwarded} tokens.`);
+      setRunScore("");
+    } catch (e) { console.error(e); notify("Could not save the run."); }
+  };
+
+  const doSaveProfile = async () => {
+    try { await saveProfile({ displayName: name, tagline, avatar }); await load(); notify("Profile saved."); }
+    catch (e) { console.error(e); notify("Could not save profile."); }
+  };
+
+  const doClaim = async (id: string) => {
+    try { const r = await claimQuest({ questId: id }); await load(); notify(r.message); }
+    catch (e) { console.error(e); notify("Could not claim quest."); }
+  };
+
+  const doBuy = async (kind: "cosmetic" | "game", itemId: string, cost: number) => {
+    try { const r = await purchase({ kind, itemId, cost }); await load(); notify(r.message); }
+    catch (e) { console.error(e); notify("Purchase failed."); }
+  };
+
+  const send = async () => {
+    const q = message.trim();
+    if (!q || sending) return;
+    setMessage("");
+    setChat((c) => [...c, { agentId: agent, from: "you", text: q }]);
+    setSending(true);
+    try {
+      const r = await aiChat({ agentId: agent, message: q });
+      setChat((c) => [...c, { agentId: agent, from: "agent", text: r.answer }]);
+    } catch (e) {
+      console.error(e);
+      setChat((c) => [...c, { agentId: agent, from: "agent", text: "I hit a snag answering that — try again in a moment." }]);
+    } finally { setSending(false); }
+  };
+
+  if (isLoading) return <Splash label="Opening Shadowhub…" />;
+  if (!user) return <Landing />;
+  if (loadingData && !data) return <Splash label="Loading your save…" />;
+
+  const filtered = GAMES
+    .filter((g) => (filter === "All" || g.category === filter) && (g.name + g.category + g.desc).toLowerCase().includes(query.toLowerCase()))
+    .sort((a, b) => {
+      if (sort === "az") return a.name.localeCompare(b.name);
+      if (sort === "plays") return (progress.find((p) => p.gameId === b.id)?.plays || 0) - (progress.find((p) => p.gameId === a.id)?.plays || 0);
+      return 0;
+    });
+  const categories = ["All", ...Array.from(new Set(GAMES.map((g) => g.category)))];
+  const title = page === "game" ? game.name : (NAV.find((n) => n[0] === page)?.[1] || "Shadowhub");
+  const chatFor = chat.filter((c) => c.agentId === agent);
+
+  const GameTile = ({ g }: { g: Game }) => {
+    const runsN = progress.find((p) => p.gameId === g.id)?.plays || 0;
+    const locked = g.locked && !unlockedGames.includes(g.id);
+    return (
+      <button onClick={() => openGame(g)} className="card-hover group relative overflow-hidden rounded-2xl border border-border bg-card p-4 text-left">
+        <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full blur-2xl opacity-25 transition-opacity group-hover:opacity-50" style={{ background: g.accent }} />
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[10px] uppercase tracking-[.22em] text-muted-foreground">{g.category}</span>
+          {locked && <span className="rounded-full bg-primary/20 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-primary">Locked</span>}
+        </div>
+        <div className="mt-4 font-display text-lg font-semibold text-foreground">{g.name}</div>
+        <p className="mt-1.5 min-h-[36px] text-sm leading-relaxed text-muted-foreground">{g.desc}</p>
+        <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+          <span>{runsN} runs</span>
+          <span className="flex items-center gap-1 font-medium text-primary">{locked ? "Unlock" : "Play"} <Play className="h-3 w-3" /></span>
+        </div>
+      </button>
+    );
+  };
+
+  return (
+    <div className="min-h-screen text-foreground">
+      <div className="aurora" /><div className="grid-veil" />
+
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-card/70 p-4 backdrop-blur-xl lg:flex">
+        <div className="flex items-center gap-2.5 py-2">
+          <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary text-primary-foreground pulse-glow"><Gamepad2 size={18} /></div>
+          <b className="font-display tracking-wide">SHADOWHUB</b>
+        </div>
+        <nav className="mt-8 space-y-1">
+          {NAV.map(([id, label, Icon]) => (
+            <button key={id} onClick={() => setPage(id as Page)} className={"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition " + (page === id ? "bg-primary/20 text-foreground" : "text-muted-foreground hover:bg-secondary")}>
+              <Icon size={17} />{label}
+            </button>
+          ))}
+        </nav>
+        <div className="mt-auto space-y-3">
+          <button onClick={music.toggle} className="flex w-full items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs text-muted-foreground transition hover:bg-secondary">
+            {music.playing ? <Music2 size={14} className="text-accent" /> : <Music size={14} />}{music.playing ? "Music on" : "Music off"}
+          </button>
+          <div className="rounded-xl border border-border p-3">
+            <div className="truncate text-xs text-muted-foreground">{user.email}</div>
+            <button onClick={() => logout()} className="mt-2 flex items-center gap-1 text-xs text-foreground/70 hover:text-foreground"><LogOut size={13} /> Sign out</button>
+          </div>
+        </div>
+      </aside>
+
+      <main className="lg:pl-60">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/80 px-5 py-3.5 backdrop-blur-xl">
+          <div>
+            <div className="font-mono text-[10px] uppercase tracking-[.3em] text-primary/70">Shadowhub / {title}</div>
+            <h1 className="mt-0.5 font-display text-xl font-semibold">{title}</h1>
+          </div>
+          <div className="flex items-center gap-4">
+            <div className="hidden text-right sm:block">
+              <div className="text-xs text-muted-foreground">✦ {tokens.toLocaleString()} tokens</div>
+              <b className="text-sm">Level {level}</b>
+            </div>
+            <div className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-xl">{avatar}</div>
+          </div>
+        </header>
+
+        <div className="mx-auto max-w-7xl space-y-6 p-4 pb-28 md:p-8">
+          {page === "home" && (
+            <div className="space-y-6 fadeup">
+              <section className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/25 via-card to-accent/10 p-8">
+                <div className="font-mono text-xs uppercase tracking-[.3em] text-primary/80">Welcome back, {name}</div>
+                <h2 className="mt-3 max-w-xl font-display text-4xl font-bold glow-text">Find your next high score.</h2>
+                <p className="mt-3 max-w-xl text-sm text-muted-foreground">A dark arcade hub — quick games that boot instantly, progress that saves itself, daily quests, a store, your own AI council, and a toolkit.</p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <button onClick={() => setPage("library")} className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:brightness-110">Explore library</button>
+                  <button onClick={() => openGame(GAMES[0])} className="rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold transition hover:bg-secondary">Quick play</button>
+                </div>
+              </section>
+
+              <div className="grid gap-3 sm:grid-cols-4">
+                {[["Total runs", totalRuns, Flame], ["Total score", totalScore, Target], ["Games played", played, Gamepad2], ["Tokens", tokens, Sparkles]].map(([l, v, I]: any) => (
+                  <div key={l} className="rounded-2xl border border-border bg-card p-5">
+                    <div className="flex items-center gap-2 text-xs text-muted-foreground"><I size={14} className="text-primary" />{l}</div>
+                    <div className="mt-2 font-display text-3xl font-bold">{Number(v).toLocaleString()}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-2xl font-semibold">Featured</h2>
+                <button onClick={() => setPage("library")} className="text-sm text-primary">View all →</button>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{GAMES.slice(0, 6).map((g) => <GameTile key={g.id} g={g} />)}</div>
+
+              <section className="rounded-2xl border border-border bg-card p-5">
+                <div className="flex items-center gap-2"><Trophy className="text-amber-300" size={18} /><h2 className="font-display text-lg font-semibold">Daily quests</h2></div>
+                <p className="mt-1 text-xs text-muted-foreground">Hit a milestone, claim tokens. Resets daily.</p>
+                <div className="mt-4 grid gap-3 md:grid-cols-2">
+                  {QUESTS.map((q) => {
+                    const value = q.metric === "plays" ? totalRuns : q.metric === "games" ? played : totalScore;
+                    const done = value >= q.target, claimed = claimedToday(q.id);
+                    return (
+                      <div key={q.id} className="rounded-xl bg-secondary/60 p-3">
+                        <div className="flex items-center justify-between">
+                          <div><b className="text-sm">{q.name}</b><div className="text-xs text-muted-foreground">{q.desc}</div></div>
+                          <button disabled={!done || claimed} onClick={() => doClaim(q.id)} className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground disabled:bg-secondary disabled:text-muted-foreground">{claimed ? "Claimed" : done ? `+${q.reward}` : "Locked"}</button>
+                        </div>
+                        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${Math.min(100, (value / q.target) * 100)}%` }} /></div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </div>
+          )}
+
+          {page === "library" && (
+            <div className="space-y-5 fadeup">
+              <div className="flex flex-wrap gap-3">
+                <div className="flex min-w-60 flex-1 items-center gap-2 rounded-xl border border-border bg-card px-3">
+                  <Search size={15} className="text-muted-foreground" />
+                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search games, categories, topics…" className="w-full bg-transparent py-2.5 text-sm outline-none" />
+                </div>
+                <select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-xl border border-border bg-card px-3 text-sm outline-none">{categories.map((c) => <option key={c}>{c}</option>)}</select>
+                <select value={sort} onChange={(e) => setSort(e.target.value)} className="rounded-xl border border-border bg-card px-3 text-sm outline-none">
+                  <option value="recent">Default</option><option value="az">A–Z</option><option value="plays">Most played</option>
+                </select>
+              </div>
+              {filtered.length === 0 ? <div className="rounded-2xl border border-dashed border-border p-10 text-center text-sm text-muted-foreground">No games match “{query}”.</div>
+                : <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{filtered.map((g) => <GameTile key={g.id} g={g} />)}</div>}
+            </div>
+          )}
+
+          {page === "catalog" && (
+            <div className="space-y-5 fadeup">
+              <p className="text-sm text-muted-foreground">Single-file games you can keep. Download one, or play it right here — they boot instantly.</p>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {GAMES.filter((g) => g.src).map((g) => (
+                  <div key={g.id} className="rounded-2xl border border-border bg-card p-5">
+                    <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{g.category}</div>
+                    <h3 className="mt-3 font-display font-semibold">{g.name}</h3>
+                    <p className="mt-1.5 text-sm text-muted-foreground">{g.desc}</p>
+                    <div className="mt-4 flex gap-2">
+                      <button onClick={() => openGame(g)} className="flex-1 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"><Play className="mr-1 inline" size={13} /> Play</button>
+                      <a href={g.src} download className="rounded-lg border border-border px-3 py-2 text-xs"><Download className="inline" size={13} /></a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {page === "store" && (
+            <div className="space-y-5 fadeup">
+              <div className="rounded-xl border border-amber-300/20 bg-amber-300/5 p-4 text-amber-100">Wallet balance: ✦ {tokens.toLocaleString()} tokens</div>
+              <h3 className="font-display text-xl font-semibold">Cosmetics</h3>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {COSMETICS.map((cm) => {
+                  const has = inventory.includes(cm.id);
+                  return (
+                    <div key={cm.id} className="rounded-2xl border border-border bg-card p-5">
+                      <div className="flex items-center gap-3"><span className="h-8 w-8 rounded-full" style={{ background: cm.swatch }} /><div><h3 className="font-semibold">{cm.name}</h3><div className="text-amber-200 text-sm">✦ {cm.cost}</div></div></div>
+                      <button disabled={has} onClick={() => doBuy("cosmetic", cm.id, cm.cost)} className="mt-4 w-full rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:bg-secondary disabled:text-muted-foreground">{has ? "Owned" : "Unlock"}</button>
+                    </div>
+                  );
+                })}
+              </div>
+              <h3 className="pt-2 font-display text-xl font-semibold">Exclusive games</h3>
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {GAMES.filter((g) => g.locked).map((g) => {
+                  const has = unlockedGames.includes(g.id);
+                  return (
+                    <div key={g.id} className="rounded-2xl border border-border bg-card p-5">
+                      <div className="font-mono text-[10px] uppercase tracking-widest text-primary">Exclusive</div>
+                      <h3 className="mt-3 font-display font-semibold">{g.name}</h3>
+                      <p className="mt-1.5 text-sm text-muted-foreground">{g.desc}</p>
+                      <button disabled={has} onClick={() => doBuy("game", g.id, 500)} className="mt-4 w-full rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground disabled:bg-secondary disabled:text-muted-foreground">{has ? "Unlocked" : "Unlock · ✦ 500"}</button>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {page === "tools" && <div className="fadeup"><Tools /></div>}
+
+          {page === "browser" && (
+            <div className="space-y-4 fadeup">
+              <form onSubmit={(e) => { e.preventDefault(); let u = browserUrl.trim(); if (!/^https?:\/\//.test(u)) u = "https://" + u; setFrameUrl(u); setBrowserUrl(u); }} className="flex gap-2">
+                <input value={browserUrl} onChange={(e) => setBrowserUrl(e.target.value)} placeholder="Enter a URL…" className="min-w-0 flex-1 rounded-xl border border-border bg-card p-3 text-sm outline-none" />
+                <button className="rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground">Go</button>
+                <button type="button" onClick={() => window.open(frameUrl, "_blank", "noopener")} className="rounded-xl border border-border bg-card px-4 text-sm"><ExternalLink size={14} /></button>
+              </form>
+              <iframe title="Shadow browser" src={frameUrl} className="h-[65vh] w-full rounded-xl border border-border bg-white" sandbox="allow-scripts allow-forms allow-same-origin allow-popups" />
+              <p className="text-xs text-muted-foreground">Some sites block being embedded in a frame — use the open-in-new-tab button for those.</p>
+            </div>
+          )}
+
+          {page === "council" && (
+            <div className="grid gap-5 fadeup lg:grid-cols-[240px_1fr]">
+              <div className="space-y-2">
+                {AGENTS.map((a) => (
+                  <button key={a.id} onClick={() => setAgent(a.id)} className={"block w-full rounded-xl border p-3 text-left transition " + (agent === a.id ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
+                    <b>{a.name}</b><div className="text-xs text-muted-foreground">{a.role}</div>
+                  </button>
+                ))}
+              </div>
+              <div className="flex min-h-[520px] flex-col rounded-2xl border border-border bg-card p-4">
+                <div className="flex items-center gap-2"><Bot size={18} className="text-primary" /><h3 className="font-display font-semibold">{AGENTS.find((a) => a.id === agent)?.name}</h3></div>
+                <p className="mt-1 text-xs text-muted-foreground">{AGENTS.find((a) => a.id === agent)?.desc}</p>
+                <div className="flex-1 space-y-3 overflow-y-auto py-4">
+                  {chatFor.length === 0 && <div className="text-sm text-muted-foreground">Ask about games, saves, quests, tokens, or your progress.</div>}
+                  {chatFor.map((m, i) => (
+                    <div key={i} className={"max-w-[85%] rounded-xl p-3 text-sm " + (m.from === "you" ? "ml-auto bg-primary/20" : "bg-secondary")}>{m.text}</div>
+                  ))}
+                  {sending && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={14} className="animate-spin" /> Thinking…</div>}
+                </div>
+                <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2">
+                  <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Ask the council…" className="min-w-0 flex-1 rounded-xl border border-border bg-background p-3 text-sm outline-none" />
+                  <button disabled={sending} className="grid w-12 place-items-center rounded-xl bg-primary text-primary-foreground disabled:opacity-50"><Send size={16} /></button>
+                </form>
+              </div>
+            </div>
+          )}
+
+          {page === "profile" && (
+            <div className="grid gap-5 fadeup lg:grid-cols-3">
+              <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/15 to-card p-6 text-center lg:col-span-1">
+                <div className="mx-auto grid h-24 w-24 place-items-center rounded-full border border-primary/30 bg-card text-5xl pulse-glow">{avatar}</div>
+                <h2 className="mt-4 font-display text-2xl font-bold">{name}</h2>
+                <p className="mt-1 text-sm text-muted-foreground">{tagline}</p>
+                <div className="mt-4 rounded-xl bg-secondary/60 p-3">
+                  <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Level {level}</span><span>Level {level + 1}</span></div>
+                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-primary" style={{ width: `${levelProg * 100}%` }} /></div>
+                </div>
+                <p className="mt-4 break-all text-xs text-muted-foreground">{user.email}</p>
+              </div>
+
+              <div className="space-y-5 lg:col-span-2">
+                <div className="rounded-2xl border border-border bg-card p-6">
+                  <h3 className="font-display font-semibold">Edit profile</h3>
+                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className="text-xs text-muted-foreground">Display name</label>
+                      <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none" />
+                    </div>
+                    <div>
+                      <label className="text-xs text-muted-foreground">Tagline</label>
+                      <input value={tagline} onChange={(e) => setTagline(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none" />
+                    </div>
+                  </div>
+                  <label className="mt-4 block text-xs text-muted-foreground">Avatar</label>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {AVATARS.map((a) => <button key={a} onClick={() => setAvatar(a)} className={"grid h-11 w-11 place-items-center rounded-xl border text-xl transition " + (avatar === a ? "border-primary bg-primary/15" : "border-border bg-background hover:bg-secondary")}>{a}</button>)}
+                  </div>
+                  <button onClick={doSaveProfile} className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Save profile</button>
+                </div>
+
+                <div className="rounded-2xl border border-border bg-card p-5">
+                  <h3 className="font-display font-semibold">Recent runs</h3>
+                  {runs.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No runs yet — play a game and it'll show up here, saved automatically.</p>
+                    : runs.slice(0, 12).map((r) => (
+                      <div key={r.id} className="flex items-center justify-between border-b border-border py-2.5 text-sm last:border-0">
+                        <span className="flex items-center gap-2">{r.won && <Trophy size={13} className="text-amber-300" />}{r.gameName || r.gameId}</span>
+                        <span className="text-muted-foreground">{(r.score || 0).toLocaleString()} pts</span>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {page === "game" && (
+            <div className="space-y-4 fadeup">
+              <button onClick={() => setPage("library")} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft size={14} /> Library</button>
+              <div className="rounded-3xl border border-border bg-card p-6">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-widest text-primary">{game.category}</div>
+                    <h2 className="mt-1 font-display text-2xl font-bold">{game.name}</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">{game.desc}</p>
+                  </div>
+                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                    <Shield size={14} className="text-accent" /> Best {progress.find((p) => p.gameId === game.id)?.highScore || 0}
+                  </div>
+                </div>
+
+                {game.src ? (
+                  <>
+                    <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-black">
+                      <iframe key={game.id} title={game.name} src={game.src} className="h-[70vh] w-full" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="autoplay; fullscreen; gamepad" />
+                    </div>
+                    <div className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl bg-secondary/50 p-4">
+                      <div>
+                        <label className="text-xs text-muted-foreground">Log your score</label>
+                        <input value={runScore} onChange={(e) => setRunScore(e.target.value.replace(/[^0-9]/g, ""))} placeholder="0" className="mt-1 w-32 rounded-xl border border-border bg-background p-2.5 text-sm outline-none" />
+                      </div>
+                      <button onClick={() => logRun(true)} className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-emerald-950">Save as win</button>
+                      <button onClick={() => logRun(false)} className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm">Save run</button>
+                      <span className="text-xs text-muted-foreground">Logging a run saves progress and earns tokens.</span>
+                    </div>
+                  </>
+                ) : game.id === "eaglercraft" ? (
+                  <div className="mt-5 rounded-2xl border border-dashed border-border p-8 text-center">
+                    <Zap className="mx-auto text-primary" />
+                    <p className="mt-3 text-sm text-muted-foreground">Eaglercraft is a full voxel sandbox hosted on its own site. Launch the official web build in a new tab, then come back and log your session.</p>
+                    <a href="https://eaglercraft.com/" target="_blank" rel="noreferrer noopener" className="mt-4 inline-block rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Open Eaglercraft <ExternalLink className="ml-1 inline" size={13} /></a>
+                    <div className="mt-4 flex items-center justify-center gap-2">
+                      <input value={runScore} onChange={(e) => setRunScore(e.target.value.replace(/[^0-9]/g, ""))} placeholder="minutes played" className="w-40 rounded-xl border border-border bg-background p-2.5 text-sm outline-none" />
+                      <button onClick={() => logRun(false)} className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm">Log session</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-5 rounded-2xl bg-secondary/50 p-8 text-center">
+                    <p className="text-sm text-muted-foreground">This exclusive is unlocked. Log a quick session below.</p>
+                    <div className="mt-4 flex items-center justify-center gap-2">
+                      <input value={runScore} onChange={(e) => setRunScore(e.target.value.replace(/[^0-9]/g, ""))} placeholder="score" className="w-40 rounded-xl border border-border bg-background p-2.5 text-sm outline-none" />
+                      <button onClick={() => logRun(true)} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">Save run</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+
+        <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-card/95 p-2 backdrop-blur-xl lg:hidden">
+          {NAV.slice(0, 6).map(([id, label, Icon]) => (
+            <button key={id} onClick={() => setPage(id as Page)} className={"flex flex-col items-center gap-1 px-2 py-1 text-[10px] " + (page === id ? "text-primary" : "text-muted-foreground")}><Icon size={18} />{label}</button>
+          ))}
+        </nav>
+      </main>
+
+      {toast && <div className="fixed bottom-24 right-5 z-50 rounded-xl border border-border bg-popover px-4 py-3 text-sm shadow-2xl lg:bottom-6">{toast}</div>}
+    </div>
+  );
+}
+
+function Splash({ label }: { label: string }) {
+  return <div className="grid min-h-screen place-items-center text-foreground"><div className="aurora" /><div className="flex items-center gap-3 text-muted-foreground"><Loader2 className="animate-spin" /> {label}</div></div>;
+}
+
+function Landing() {
+  return (
+    <div className="grid min-h-screen place-items-center p-6 text-foreground">
+      <div className="aurora" /><div className="grid-veil" />
+      <div className="w-full max-w-lg rounded-3xl border border-border bg-card/80 p-8 backdrop-blur-xl fadeup">
+        <div className="flex items-center gap-2.5">
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-primary text-primary-foreground pulse-glow"><Gamepad2 size={20} /></div>
+          <span className="font-mono text-xs uppercase tracking-[.3em] text-primary">Shadowhub</span>
+        </div>
+        <h1 className="mt-6 font-display text-4xl font-bold glow-text">Your games.<br />Your progress.</h1>
+        <p className="mt-4 text-sm text-muted-foreground">A dark arcade hub — instant-boot games, auto-saving progress, daily quests, a store, an AI council, and a toolkit. Sign in with a one-time email code to open your save.</p>
+        <button onClick={() => loginWithRedirect()} className="mt-7 w-full rounded-xl bg-primary px-5 py-3.5 font-semibold text-primary-foreground transition hover:brightness-110">Sign in / create account</button>
+        <p className="mt-4 text-center text-xs text-muted-foreground">No passwords — we email you a sign-in code.</p>
+      </div>
+    </div>
+  );
 }
