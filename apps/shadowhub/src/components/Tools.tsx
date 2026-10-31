@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Calculator, Timer, StickyNote, Ruler, Dices, Palette, Play, Pause, RotateCcw, Copy } from "lucide-react";
+import { Calculator, Timer, StickyNote, Ruler, Dices, Palette, Play, Pause, RotateCcw, Copy, Hourglass, KeyRound, FileText, Percent, CaseSensitive, Binary, Keyboard } from "lucide-react";
+import { FocusTimer, PasswordGen, WordCounter, PercentCalc, TextCase, BaseConverter, TypingTest } from "./MoreTools";
 
 const TABS = [
   { id: "calc", name: "Calculator", Icon: Calculator },
@@ -8,6 +9,13 @@ const TABS = [
   { id: "convert", name: "Converter", Icon: Ruler },
   { id: "dice", name: "Randomizer", Icon: Dices },
   { id: "color", name: "Color", Icon: Palette },
+  { id: "focus", name: "Focus Timer", Icon: Hourglass },
+  { id: "pass", name: "Password Gen", Icon: KeyRound },
+  { id: "words", name: "Word Counter", Icon: FileText },
+  { id: "percent", name: "Percent", Icon: Percent },
+  { id: "case", name: "Text Case", Icon: CaseSensitive },
+  { id: "base", name: "Number Base", Icon: Binary },
+  { id: "typing", name: "Typing Test", Icon: Keyboard },
 ];
 
 export function Tools() {
@@ -29,6 +37,13 @@ export function Tools() {
         {tab === "convert" && <Converter />}
         {tab === "dice" && <Randomizer />}
         {tab === "color" && <ColorTool />}
+        {tab === "focus" && <FocusTimer />}
+        {tab === "pass" && <PasswordGen />}
+        {tab === "words" && <WordCounter />}
+        {tab === "percent" && <PercentCalc />}
+        {tab === "case" && <TextCase />}
+        {tab === "base" && <BaseConverter />}
+        {tab === "typing" && <TypingTest />}
       </div>
     </div>
   );

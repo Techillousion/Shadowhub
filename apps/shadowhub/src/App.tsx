@@ -23,7 +23,7 @@ const GAMES: Game[] = [
   { id: "orbit-breaker", name: "Orbit Breaker", category: "Arcade", desc: "Break orbits in a gravity well.", src: "/catalog/orbit-breaker.html", accent: "#f5a623" },
   { id: "void-stack", name: "Void Stack", category: "Puzzle", desc: "Stack blocks with perfect timing.", src: "/catalog/void-stack.html", accent: "#b368ff" },
   { id: "foxlife", name: "Foxlife 3D", category: "Adventure", desc: "A roaming 3D fox sandbox.", src: "/games/foxlife.html", accent: "#ff8a3d" },
-  { id: "eaglercraft", name: "Eaglercraft", category: "Sandbox", desc: "The browser voxel sandbox — load from the official web build.", accent: "#5bbf6a" },
+  { id: "eaglercraft", name: "Eaglercraft", category: "Sandbox", desc: "The browser voxel sandbox — runs from the official web build.", src: "https://eaglercraft.com/", accent: "#5bbf6a" },
   { id: "chroma-breach", name: "Chroma Breach", category: "Exclusive", desc: "A wave shooter shaped by your loadout.", locked: true, accent: "#ff4f6d" },
   { id: "the-visitor", name: "The Visitor", category: "Exclusive", desc: "An atmospheric narrative trial.", locked: true, accent: "#9a7bff" },
   { id: "growing-games", name: "Growing Games", category: "Exclusive", desc: "Care for a mutation garden.", locked: true, accent: "#19c37d" },
@@ -464,8 +464,13 @@ export default function App() {
 
                 {game.src ? (
                   <>
-                    <div className="mt-5 overflow-hidden rounded-2xl border border-border bg-black">
-                      <iframe key={game.id} title={game.name} src={game.src} className="h-[70vh] w-full" sandbox="allow-scripts allow-same-origin allow-pointer-lock" allow="autoplay; fullscreen; gamepad" />
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      <button onClick={() => document.getElementById("hub-game-frame")?.requestFullscreen?.()} className="flex items-center gap-1.5 rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"><Zap size={13} /> Fullscreen</button>
+                      <button onClick={() => { const u = new URL(game.src!, window.location.href).href; setBrowserUrl(u); setFrameUrl(u); setPage("browser"); }} className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs"><Globe size={13} /> Open in Shadowhub Browser</button>
+                      <a href={game.src} target="_blank" rel="noreferrer noopener" className="flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs"><ExternalLink size={13} /> New tab</a>
+                    </div>
+                    <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-black">
+                      <iframe id="hub-game-frame" key={game.id} title={game.name} src={game.src} className="h-[70vh] w-full" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups" allow="autoplay; fullscreen; gamepad" allowFullScreen />
                     </div>
                     <div className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl bg-secondary/50 p-4">
                       <div>
