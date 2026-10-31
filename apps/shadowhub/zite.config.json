@@ -1,4 +1,12 @@
 {
   "id": "tag3nmskyi",
-  "accessMode": "external"
+  "accessMode": "external",
+  "authentication": {
+    "signup": "open",
+    "authenticationMethods": {
+      "emailSignIn": true,
+      "googleSignIn": true,
+      "sso": false
+    }
+  }
 }
