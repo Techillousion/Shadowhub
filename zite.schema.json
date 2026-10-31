@@ -228,6 +228,59 @@
               "inverseFieldId": "fqLASZRQKMy"
             }
           }
+        },
+        {
+          "id": "f58RGV84Rrh",
+          "sdkName": "tokens",
+          "definition": {
+            "name": "Tokens",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 0
+            }
+          }
+        },
+        {
+          "id": "f9KTyaF7WFv",
+          "sdkName": "inventoryJson",
+          "definition": {
+            "name": "Inventory JSON",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwhrRjCUMrN",
+          "sdkName": "equippedJson",
+          "definition": {
+            "name": "Equipped JSON",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f93GmQKNbJG",
+          "sdkName": "unlockedGamesJson",
+          "definition": {
+            "name": "Unlocked Games JSON",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "feVfxQqSeAx",
+          "sdkName": "aiAgents",
+          "definition": {
+            "name": "AI Agents",
+            "type": "linked_record",
+            "template": {
+              "tableId": "ttmjX4X8ubC",
+              "isInverse": true,
+              "allowMultiple": false,
+              "inverseFieldId": "fivyycZ8mHJ"
+            }
+          }
         }
       ]
     },
@@ -527,6 +580,20 @@
             "name": "Source File",
             "type": "single_line_text",
             "template": {}
+          }
+        },
+        {
+          "id": "fivyycZ8mHJ",
+          "sdkName": "owner",
+          "definition": {
+            "name": "Owner",
+            "type": "linked_record",
+            "template": {
+              "tableId": "taLms1XoUFV",
+              "isInverse": false,
+              "allowMultiple": false,
+              "inverseFieldId": "feVfxQqSeAx"
+            }
           }
         }
       ]

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Shadow Dodge</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+        background: radial-gradient(120% 100% at 50% 0%, #1b0f24 0%, #0a0712 55%, #030208 100%);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #f3eaff;
+      }
+      h1 { font-size: 15px; letter-spacing: .42em; text-transform: uppercase; margin: 0 0 14px; color: #e2c9ff; font-weight: 600; text-align: center; }
+      .bar { display: flex; justify-content: space-between; width: 420px; margin: 0 auto 8px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #9184b4; }
+      canvas { border-radius: 16px; border: 1px solid rgba(255,120,220,.2); background: #07050f; box-shadow: 0 30px 80px -40px #ff4fd8; display: block; touch-action: none; }
+      .hint { margin-top: 12px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #6c6390; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>Shadow Dodge</h1>
+      <div class="bar"><span>Score <b id="score">0</b></span><span>Lives <b id="lives">3</b></span></div>
+      <canvas id="c" width="420" height="520"></canvas>
+      <p class="hint">Move with ← → or drag · dodge the shards</p>
+    </div>
+    <script>
+      const c = document.getElementById('c');
+      const ctx = c.getContext('2d');
+      const scoreEl = document.getElementById('score');
+      const livesEl = document.getElementById('lives');
+
+      const player = { x: c.width / 2, y: c.height - 46, r: 11 };
+      let shards = [];
+      let particles = [];
+      let score = 0;
+      let lives = 3;
+      let over = false;
+      let spawnIn = 520;
+      let speed = 2.2;
+      let elapsed = 0;
+      let keys = {};
+      let targetX = null;
+
+      function reset() {
+        shards = [];
+        particles = [];
+        score = 0;
+        lives = 3;
+        over = false;
+        spawnIn = 520;
+        speed = 2.2;
+        elapsed = 0;
+        player.x = c.width / 2;
+        scoreEl.textContent = '0';
+        livesEl.textContent = '3';
+      }
+
+      function burst(x, y, color) {
+        for (let i = 0; i < 14; i += 1) {
+          const a = Math.random() * Math.PI * 2;
+          particles.push({ x, y, vx: Math.cos(a) * (1 + Math.random() * 3), vy: Math.sin(a) * (1 + Math.random() * 3), life: 1, color });
+        }
+      }
+
+      function update(dt) {
+        if (over) return;
+        elapsed += dt;
+        speed = 2.2 + elapsed / 14000;
+        spawnIn -= dt;
+
+        if (keys.ArrowLeft || keys.a) player.x -= 6;
+        if (keys.ArrowRight || keys.d) player.x += 6;
+        if (targetX !== null) player.x += (targetX - player.x) * 0.22;
+        player.x = Math.max(player.r, Math.min(c.width - player.r, player.x));
+
+        if (spawnIn <= 0) {
+          shards.push({
+            x: 20 + Math.random() * (c.width - 40),
+            y: -20,
+            r: 6 + Math.random() * 8,
+            vy: speed + Math.random() * 1.6,
+            vx: (Math.random() - 0.5) * 1.2,
+            spin: Math.random() * Math.PI,
+          });
+          spawnIn = Math.max(180, 520 - elapsed / 90);
+        }
+
+        for (const s of shards) {
+          s.y += s.vy * (dt / 16);
+          s.x += s.vx * (dt / 16);
+          s.spin += 0.05;
+          const dx = s.x - player.x;
+          const dy = s.y - player.y;
+          if (Math.hypot(dx, dy) < s.r + player.r) {
+            s.dead = true;
+            lives -= 1;
+            livesEl.textContent = String(Math.max(0, lives));
+            burst(s.x, s.y, '#ff4fd8');
+            if (lives <= 0) over = true;
+          }
+          if (s.y > c.height + 30) {
+            s.dead = true;
+            score += 8;
+            scoreEl.textContent = String(score);
+          }
+        }
+        shards = shards.filter((s) => !s.dead);
+
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 0.024;
+        }
+        particles = particles.filter((p) => p.life > 0);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        const g = ctx.createRadialGradient(c.width / 2, c.height * 0.8, 30, c.width / 2, c.height * 0.8, c.height);
+        g.addColorStop(0, 'rgba(255,79,216,.10)');
+        g.addColorStop(1, 'rgba(7,5,15,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        for (const s of shards) {
+          ctx.save();
+          ctx.translate(s.x, s.y);
+          ctx.rotate(s.spin);
+          ctx.fillStyle = 'rgba(255,79,216,.85)';
+          ctx.shadowColor = '#ff4fd8';
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          for (let i = 0; i < 3; i += 1) {
+            const a = (i / 3) * Math.PI * 2;
+            const px = Math.cos(a) * s.r;
+            const py = Math.sin(a) * s.r;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#c7b6ff';
+        ctx.shadowBlur = 24;
+        ctx.beginPath();
+        ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        if (over) {
+          ctx.fillStyle = 'rgba(3,2,8,.82)';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f3eaff';
+          ctx.font = '600 20px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('Swallowed by the dark', c.width / 2, c.height / 2 - 4);
+          ctx.fillStyle = '#9a8fc2';
+          ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('Score ' + score + ' · press space to re-enter', c.width / 2, c.height / 2 + 22);
+        }
+      }
+
+      let last = performance.now();
+      function loop(now) {
+        const dt = Math.min(60, now - last);
+        last = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        keys[e.key] = true;
+        if (e.key === ' ') { e.preventDefault(); if (over) reset(); }
+      });
+      document.addEventListener('keyup', (e) => { keys[e.key] = false; });
+
+      const moveTo = (clientX) => {
+        const rect = c.getBoundingClientRect();
+        targetX = ((clientX - rect.left) / rect.width) * c.width;
+      };
+      c.addEventListener('mousemove', (e) => moveTo(e.clientX));
+      c.addEventListener('touchmove', (e) => { moveTo(e.touches[0].clientX); e.preventDefault(); }, { passive: false });
+      c.addEventListener('touchstart', (e) => { if (over) reset(); moveTo(e.touches[0].clientX); }, { passive: true });
+
+      reset();
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>

@@ -63,6 +63,7 @@
 // Link tables for zite.sql() JOINs (use these exact names):
 //   "GameProgressUsers" — columns: "gameProgressId", "usersId" (joins "GameProgress" and "Users")
 //   "RunLogUsers" — columns: "runLogId", "usersId" (joins "RunLog" and "Users")
+//   "AiAgentsUsers" — columns: "aiAgentsId", "usersId" (joins "AI Agents" and "Users")
 import { createTableClient, createSqlClient, createAuthClient } from 'zitejs/runtime';
 
 /** An attachment as returned when reading a record. */
@@ -116,6 +117,13 @@ export type UsersRecordType = {
   gameProgress?: string | string[];
   /** Links to runLog ("RunLog"). Single record only. "RunLog" */
   runLog?: string | string[];
+  /** "Tokens". 0 decimal places, format: local (e.g. 1,000,000.50) */
+  tokens?: number;
+  inventoryJson?: string;
+  equippedJson?: string;
+  unlockedGamesJson?: string;
+  /** Links to aiAgents ("AI Agents"). Single record only. "AI Agents" */
+  aiAgents?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "Users" table. */
@@ -141,6 +149,11 @@ export type UsersRecordInput = {
   isService: string | boolean | null;
   gameProgress: string | string[] | null;
   runLog: string | string[] | null;
+  tokens: string | number | null;
+  inventoryJson: string | null;
+  equippedJson: string | null;
+  unlockedGamesJson: string | null;
+  aiAgents: string | string[] | null;
 };
 
 /** A record in the "GameProgress" table, as it is read back. */
@@ -225,6 +238,8 @@ export type AiAgentsRecordType = {
   description?: string;
   systemPrompt?: string;
   sourceFile?: string;
+  /** Links to users ("Users"). Single record only. "Owner" */
+  owner?: string | string[];
 };
 
 /** What you may write when creating or updating a record in the "AI Agents" table. */
@@ -235,6 +250,7 @@ export type AiAgentsRecordInput = {
   description: string | null;
   systemPrompt: string | null;
   sourceFile: string | null;
+  owner: string | string[] | null;
 };
 
 /** A record in the "Agent Messages" table, as it is read back. */
