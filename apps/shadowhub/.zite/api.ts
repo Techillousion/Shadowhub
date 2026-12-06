@@ -3,16 +3,27 @@
 import { createCaller } from 'zitejs/caller';
 
 import type { default as _AiChatEp } from '../src/api/aiChat';
+import type { default as _AskBotEp } from '../src/api/askBot';
 import type { default as _BootstrapEp } from '../src/api/bootstrap';
 import type { default as _ClaimQuestEp } from '../src/api/claimQuest';
+import type { default as _CreateCodeShareEp } from '../src/api/createCodeShare';
+import type { default as _DeleteCodeShareEp } from '../src/api/deleteCodeShare';
+import type { default as _ListChatMessagesEp } from '../src/api/listChatMessages';
+import type { default as _ListCodeSharesEp } from '../src/api/listCodeShares';
 import type { default as _PurchaseEp } from '../src/api/purchase';
 import type { default as _RecordRunEp } from '../src/api/recordRun';
 import type { default as _SaveProfileEp } from '../src/api/saveProfile';
+import type { default as _SendChatMessageEp } from '../src/api/sendChatMessage';
 
 type _AiChatCfg = typeof _AiChatEp;
 export type AiChatInputType = NonNullable<_AiChatCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AiChatCfg['execute']>[0]['input'];
 export type AiChatOutputType = Awaited<ReturnType<_AiChatCfg['execute']>>;
 export const aiChat = createCaller<AiChatInputType, AiChatOutputType>('aiChat');
+
+type _AskBotCfg = typeof _AskBotEp;
+export type AskBotInputType = NonNullable<_AskBotCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AskBotCfg['execute']>[0]['input'];
+export type AskBotOutputType = Awaited<ReturnType<_AskBotCfg['execute']>>;
+export const askBot = createCaller<AskBotInputType, AskBotOutputType>('askBot');
 
 type _BootstrapCfg = typeof _BootstrapEp;
 export type BootstrapInputType = NonNullable<_BootstrapCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_BootstrapCfg['execute']>[0]['input'];
@@ -23,6 +34,26 @@ type _ClaimQuestCfg = typeof _ClaimQuestEp;
 export type ClaimQuestInputType = NonNullable<_ClaimQuestCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ClaimQuestCfg['execute']>[0]['input'];
 export type ClaimQuestOutputType = Awaited<ReturnType<_ClaimQuestCfg['execute']>>;
 export const claimQuest = createCaller<ClaimQuestInputType, ClaimQuestOutputType>('claimQuest');
+
+type _CreateCodeShareCfg = typeof _CreateCodeShareEp;
+export type CreateCodeShareInputType = NonNullable<_CreateCodeShareCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateCodeShareCfg['execute']>[0]['input'];
+export type CreateCodeShareOutputType = Awaited<ReturnType<_CreateCodeShareCfg['execute']>>;
+export const createCodeShare = createCaller<CreateCodeShareInputType, CreateCodeShareOutputType>('createCodeShare');
+
+type _DeleteCodeShareCfg = typeof _DeleteCodeShareEp;
+export type DeleteCodeShareInputType = NonNullable<_DeleteCodeShareCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_DeleteCodeShareCfg['execute']>[0]['input'];
+export type DeleteCodeShareOutputType = Awaited<ReturnType<_DeleteCodeShareCfg['execute']>>;
+export const deleteCodeShare = createCaller<DeleteCodeShareInputType, DeleteCodeShareOutputType>('deleteCodeShare');
+
+type _ListChatMessagesCfg = typeof _ListChatMessagesEp;
+export type ListChatMessagesInputType = NonNullable<_ListChatMessagesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListChatMessagesCfg['execute']>[0]['input'];
+export type ListChatMessagesOutputType = Awaited<ReturnType<_ListChatMessagesCfg['execute']>>;
+export const listChatMessages = createCaller<ListChatMessagesInputType, ListChatMessagesOutputType>('listChatMessages');
+
+type _ListCodeSharesCfg = typeof _ListCodeSharesEp;
+export type ListCodeSharesInputType = NonNullable<_ListCodeSharesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListCodeSharesCfg['execute']>[0]['input'];
+export type ListCodeSharesOutputType = Awaited<ReturnType<_ListCodeSharesCfg['execute']>>;
+export const listCodeShares = createCaller<ListCodeSharesInputType, ListCodeSharesOutputType>('listCodeShares');
 
 type _PurchaseCfg = typeof _PurchaseEp;
 export type PurchaseInputType = NonNullable<_PurchaseCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_PurchaseCfg['execute']>[0]['input'];
@@ -39,12 +70,23 @@ export type SaveProfileInputType = NonNullable<_SaveProfileCfg['inputSchema']> e
 export type SaveProfileOutputType = Awaited<ReturnType<_SaveProfileCfg['execute']>>;
 export const saveProfile = createCaller<SaveProfileInputType, SaveProfileOutputType>('saveProfile');
 
+type _SendChatMessageCfg = typeof _SendChatMessageEp;
+export type SendChatMessageInputType = NonNullable<_SendChatMessageCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendChatMessageCfg['execute']>[0]['input'];
+export type SendChatMessageOutputType = Awaited<ReturnType<_SendChatMessageCfg['execute']>>;
+export const sendChatMessage = createCaller<SendChatMessageInputType, SendChatMessageOutputType>('sendChatMessage');
+
 
 export const api = {
   aiChat,
+  askBot,
   bootstrap,
   claimQuest,
+  createCodeShare,
+  deleteCodeShare,
+  listChatMessages,
+  listCodeShares,
   purchase,
   recordRun,
   saveProfile,
+  sendChatMessage,
 };

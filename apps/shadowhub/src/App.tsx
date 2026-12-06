@@ -12,6 +12,10 @@ import { Achievements } from "./components/Achievements";
 import { Learn } from "./components/Learn";
 import { MusicPage, MusicBar } from "./components/Music";
 import { Logo, LoadingScreen } from "./components/Brand";
+import { ChatBot } from "./components/ChatBot";
+import { ChatRoom } from "./components/ChatRoom";
+import { CodeVault } from "./components/CodeVault";
+import { MessageSquare, MessagesSquare, Code2 } from "lucide-react";
 
 type Game = {
   id: string; name: string; category: string; desc: string;
@@ -107,7 +111,7 @@ const COSMETICS: { id: string; name: string; cost: number; swatch: string }[] = 
 
 const AVATARS = ["🌑", "🦊", "👾", "🛸", "🐉", "⚡", "🔮", "🌸", "🤖", "🎮", "🦅", "💀"];
 const NAV: [string, string, any][] = [
-  ["home", "Home", Home], ["learn", "Learn", Sparkles], ["library", "Library", Gamepad2], ["music", "Music", Music], ["catalog", "Catalog", BookOpen],
+  ["home", "Home", Home], ["ai", "AI Chat", MessageSquare], ["chatroom", "Chatroom", MessagesSquare], ["code", "Code Vault", Code2], ["learn", "Learn", Sparkles], ["library", "Library", Gamepad2], ["music", "Music", Music], ["catalog", "Catalog", BookOpen],
   ["store", "Store", ShoppingBag], ["tools", "Tools", Wrench], ["browser", "Browser", Globe],
   ["council", "Council", Bot], ["achievements", "Achievements", Trophy], ["profile", "Profile", User],
 ];
@@ -260,7 +264,7 @@ export default function App() {
           <Logo size={36} />
           <b className="font-display tracking-wide">SHADOWHUB</b>
         </div>
-        <nav className="mt-8 space-y-1">
+        <nav className="mt-8 space-y-1 overflow-y-auto">
           {NAV.map(([id, label, Icon]) => (
             <button key={id} onClick={() => setPage(id as Page)} className={"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition " + (page === id ? "bg-primary/20 text-foreground" : "text-muted-foreground hover:bg-secondary")}>
               <Icon size={17} />{label}
@@ -413,6 +417,9 @@ export default function App() {
           )}
 
           {page === "tools" && <div className="fadeup"><Tools /></div>}
+          {page === "ai" && <ChatBot />}
+          {page === "chatroom" && <ChatRoom myEmail={user.email} />}
+          {page === "code" && <CodeVault notify={notify} />}
           {page === "learn" && <Learn onOpenSim={(id) => { const g = GAMES.find((x) => x.id === id); if (g) openGame(g); }} onAskTutor={() => setPage("council")} />}
           {page === "music" && <MusicPage m={music} />}
 

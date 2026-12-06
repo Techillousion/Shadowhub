@@ -14,9 +14,11 @@
 //       empty `notIn: []` applies no filter.
 //     sort: [{ field: "fieldName", direction: "asc" | "desc" }]
 //     limit defaults to 500, max 2000; offset is a row count (a number)
-//     a filter value of `undefined` is REJECTED (it would query unfiltered
-//       and match an arbitrary record). Check the value first.
+//     a filter value of `undefined` drops that filter and reads as if it weren't
+//       there. Check the value first: `{ owner: user?.id }` signed out reads every row.
 //   .findOne({ id?, filters?, fields? }) → T | undefined
+//     a filter value of `undefined`, or an `undefined` id with no filters, matches
+//       no record and returns undefined
 //   .create({ record }) → T
 //   .update({ id, record }) → { id: string, fields: Partial<T> }
 //   .delete({ id }) → { success: true, id: string }
@@ -274,6 +276,72 @@ export type AgentMessagesRecordInput = {
   createdAt: string | Date | null;
 };
 
+/** A record in the "Chat Room Messages" table, as it is read back. */
+export type ChatRoomMessagesRecordType = {
+  id: string;
+  /** Primary field. "Message" */
+  message?: string;
+  channel?: string;
+  authorName?: string;
+  authorEmail?: string;
+  authorAvatar?: string;
+  /** Read-only. "Sent At". Auto-set when record was created (ISO 8601) */
+  sentAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Chat Room Messages" table. */
+export type ChatRoomMessagesRecordInput = {
+  message: string | null;
+  channel: string | null;
+  authorName: string | null;
+  authorEmail: string | null;
+  authorAvatar: string | null;
+};
+
+/** A record in the "Code Shares" table, as it is read back. */
+export type CodeSharesRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  description?: string;
+  language?: string;
+  link?: string;
+  files?: ZiteAttachment[];
+  authorName?: string;
+  authorEmail?: string;
+  /** Read-only. "Shared At". Auto-set when record was created (ISO 8601) */
+  sharedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Code Shares" table. */
+export type CodeSharesRecordInput = {
+  title: string | null;
+  description: string | null;
+  language: string | null;
+  link: string | null;
+  files: ZiteAttachmentInput[] | ZiteAttachmentInput | null;
+  authorName: string | null;
+  authorEmail: string | null;
+};
+
+/** A record in the "Bot Chats" table, as it is read back. */
+export type BotChatsRecordType = {
+  id: string;
+  /** Primary field. "Prompt" */
+  prompt?: string;
+  reply?: string;
+  userEmail?: string;
+  /** Read-only. "Asked At". Auto-set when record was created (ISO 8601) */
+  askedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Bot Chats" table. */
+export type BotChatsRecordInput = {
+  prompt: string | null;
+  reply: string | null;
+  userEmail: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -289,6 +357,9 @@ export const zite = {
   runLog: createTableClient<RunLogRecordType, RunLogRecordInput>('RunLog'), // "RunLog"
   aiAgents: createTableClient<AiAgentsRecordType, AiAgentsRecordInput>('AiAgents'), // "AI Agents"
   agentMessages: createTableClient<AgentMessagesRecordType, AgentMessagesRecordInput>('AgentMessages'), // "Agent Messages"
+  chatRoomMessages: createTableClient<ChatRoomMessagesRecordType, ChatRoomMessagesRecordInput>('ChatRoomMessages'), // "Chat Room Messages"
+  codeShares: createTableClient<CodeSharesRecordType, CodeSharesRecordInput>('CodeShares'), // "Code Shares"
+  botChats: createTableClient<BotChatsRecordType, BotChatsRecordInput>('BotChats'), // "Bot Chats"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

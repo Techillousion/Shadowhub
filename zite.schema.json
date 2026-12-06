@@ -669,6 +669,214 @@
           }
         }
       ]
+    },
+    {
+      "id": "tupqDzbi6V5",
+      "sdkName": "chatRoomMessages",
+      "name": "Chat Room Messages",
+      "primaryFieldId": "f2fRLjs5P1d",
+      "fields": [
+        {
+          "id": "f2fRLjs5P1d",
+          "sdkName": "message",
+          "definition": {
+            "name": "Message",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8PKJSqn7CZ",
+          "sdkName": "channel",
+          "definition": {
+            "name": "Channel",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f9KaqkJvE98",
+          "sdkName": "authorName",
+          "definition": {
+            "name": "Author Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6rDvZ4Gcpk",
+          "sdkName": "authorEmail",
+          "definition": {
+            "name": "Author Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fktCN8CxJNf",
+          "sdkName": "authorAvatar",
+          "definition": {
+            "name": "Author Avatar",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fxuF5r5Y3pn",
+          "sdkName": "sentAt",
+          "definition": {
+            "name": "Sent At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "t6M9JSzCYnM",
+      "sdkName": "codeShares",
+      "name": "Code Shares",
+      "primaryFieldId": "fsxSzVByR27",
+      "fields": [
+        {
+          "id": "fsxSzVByR27",
+          "sdkName": "title",
+          "definition": {
+            "name": "Title",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmnT1t3CvtV",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fuy1AyR6mMu",
+          "sdkName": "language",
+          "definition": {
+            "name": "Language",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fezyE4gmUe1",
+          "sdkName": "link",
+          "definition": {
+            "name": "Link",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5Cs62Asfdv",
+          "sdkName": "files",
+          "definition": {
+            "name": "Files",
+            "type": "attachments",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6KZ2qW88ER",
+          "sdkName": "authorName",
+          "definition": {
+            "name": "Author Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3rs34gEiwr",
+          "sdkName": "authorEmail",
+          "definition": {
+            "name": "Author Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fkYjcweWCwE",
+          "sdkName": "sharedAt",
+          "definition": {
+            "name": "Shared At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tg78Uo6nqST",
+      "sdkName": "botChats",
+      "name": "Bot Chats",
+      "primaryFieldId": "ffzeWm9a7JG",
+      "fields": [
+        {
+          "id": "ffzeWm9a7JG",
+          "sdkName": "prompt",
+          "definition": {
+            "name": "Prompt",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fttqB3UHvXg",
+          "sdkName": "reply",
+          "definition": {
+            "name": "Reply",
+            "type": "long_text",
+            "template": {},
+            "aiGeneration": {
+              "model": "zite-pro",
+              "enabled": true,
+              "runOnCreate": true,
+              "promptTemplate": "You are Shade, the friendly, knowledgeable AI assistant inside Shadowhub, a learning-and-games hub for students. Help with coding, homework, science, games and general questions. Be clear and concise, use markdown and code blocks when useful. Here is the conversation so far; reply to the last user message only, without prefixing your answer with a speaker label.\n\n{Prompt}",
+              "runOnFieldChange": false
+            }
+          }
+        },
+        {
+          "id": "fs8PvY31bFB",
+          "sdkName": "userEmail",
+          "definition": {
+            "name": "User Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "frZJMdqTVLB",
+          "sdkName": "askedAt",
+          "definition": {
+            "name": "Asked At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
     }
   ]
 }
