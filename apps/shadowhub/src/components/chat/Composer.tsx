@@ -14,7 +14,7 @@ export function Composer({ placeholder, onSend, notify }: { placeholder: string;
     const m = text.trim();
     if (!m || busy) return;
     setBusy(true); setText("");
-    try { await onSend(m, spoiler, ""); setSpoiler(false); } catch (e) { console.error(e); setText(m); notify("Could not send."); }
+    try { await onSend(m, spoiler, ""); setSpoiler(false); } catch (e) { console.error(e); setText(m); notify((e as any)?.userFacingMessage || (e as any)?.message || "Could not send."); }
     finally { setBusy(false); }
   };
 

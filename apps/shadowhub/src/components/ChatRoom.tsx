@@ -65,7 +65,7 @@ export function ChatRoom({ myEmail, notify }: { myEmail: string; notify: (s: str
           </AnimatePresence>
           <div ref={end} />
         </div>
-        <Composer placeholder={`Message ${room ? room.name : "Global"}`} onSend={send} notify={notify} />
+        <Composer placeholder={`Message ${room ? room.name : "Global"}${room?.isOwner ? " — type /help for host commands" : ""}`} onSend={send} notify={notify} />
       </section>
     </div>
   );

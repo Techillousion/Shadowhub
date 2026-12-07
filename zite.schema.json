@@ -978,6 +978,15 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "fwNJWHygMcc",
+          "sdkName": "bannedEmails",
+          "definition": {
+            "name": "Banned Emails",
+            "type": "long_text",
+            "template": {}
+          }
         }
       ]
     },

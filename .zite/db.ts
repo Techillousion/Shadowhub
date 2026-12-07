@@ -361,6 +361,7 @@ export type ChatRoomsRecordType = {
   icon?: string;
   /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
   createdAt?: string;
+  bannedEmails?: string;
 };
 
 /** What you may write when creating or updating a record in the "Chat Rooms" table. */
@@ -370,6 +371,7 @@ export type ChatRoomsRecordInput = {
   ownerEmail: string | null;
   memberEmails: string | null;
   icon: string | null;
+  bannedEmails: string | null;
 };
 
 /** A record in the "Custom Songs" table, as it is read back. */

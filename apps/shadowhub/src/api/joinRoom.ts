@@ -12,6 +12,7 @@ export default createEndpoint({
     const room = code ? await zite.chatRooms.findOne({ filters: { joinCode: code } }) : undefined;
     if (!room) throw new Error('No room found with that code');
     const email = context.user.email.toLowerCase();
+    if ((JSON.parse(room.bannedEmails || '[]') as string[]).includes(email)) throw new Error('You are banned from this room');
     const members: string[] = JSON.parse(room.memberEmails || '[]');
     if (!members.includes(email)) {
       members.push(email);
