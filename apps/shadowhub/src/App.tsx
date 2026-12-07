@@ -304,7 +304,7 @@ export default function App() {
               <div className="text-xs text-muted-foreground">✦ {tokens.toLocaleString()} tokens</div>
               <b className="text-sm">Level {level}</b>
             </div>
-            <div className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-xl">{avatar}</div>
+            <button onClick={() => setPage("profile")} title="Profile & account" className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-xl transition hover:scale-105 hover:border-primary">{avatar}</button>
           </div>
         </header>
 
