@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { useUpload } from "zitejs/upload";
 import { listGames, getGame, createGame, deleteGame, ListGamesOutputType } from "zitejs/api";
 import { ArrowLeft, Code2, ExternalLink, Gamepad2, Loader2, Maximize, Play, Plus, RotateCcw, Search, Trash2, Upload, X } from "lucide-react";
 
@@ -18,7 +19,8 @@ export function CommunityGames({ notify }: { notify: (s: string) => void }) {
   const play = async (g: G) => {
     try {
       const r = await getGame({ id: g.id });
-      if (r.code) setPlaying({ g, code: r.code }); else if (r.link) window.open(r.link, "_blank", "noopener");
+      if (r.code.startsWith("@file:")) { const res = await fetch(r.code.slice(6)); if (!res.ok) throw new Error(); setPlaying({ g, code: await res.text() }); }
+      else if (r.code) setPlaying({ g, code: r.code }); else if (r.link) window.open(r.link, "_blank", "noopener");
     } catch { notify("Could not open game."); }
   };
   const del = async (id: string) => { setGames((x) => x.filter((g) => g.id !== id)); try { await deleteGame({ id }); notify("Deleted."); } catch { notify("Could not delete."); load(); } };
@@ -76,12 +78,23 @@ function Player({ g, code, onBack }: { g: G; code: string; onBack: () => void })
 function GameForm({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
   const [title, setTitle] = useState(""), [genre, setGenre] = useState(""), [description, setDescription] = useState(""), [code, setCode] = useState(""), [link, setLink] = useState("");
   const [err, setErr] = useState(""), [saving, setSaving] = useState(false), [preview, setPreview] = useState(false);
-  const readFile = async (f?: File) => { if (!f) return; if (f.size > 900_000) return setErr("File is over ~900 KB — host it and share a link instead."); setCode(await f.text()); if (!title) setTitle(f.name.replace(/\.[^.]+$/, "")); };
+  const { upload, isUploading } = useUpload();
+  const [bigFile, setBigFile] = useState<File | null>(null);
+  const readFile = async (f?: File) => {
+    if (!f) return; setErr("");
+    if (f.size > 20 * 1024 * 1024) return setErr("File is over 20 MB — host it and share a link instead.");
+    if (!title) setTitle(f.name.replace(/\.[^.]+$/, ""));
+    const text = await f.text();
+    if (f.size > 900_000) { setBigFile(f); setCode(text); } else { setBigFile(null); setCode(text); }
+  };
   const submit = async () => {
     let l = link.trim(); if (l && !/^https?:\/\//i.test(l)) l = "https://" + l;
     if (!title.trim()) return setErr("Give your game a title.");
     if (!code.trim() && !l) return setErr("Paste code, upload a file, or add a link.");
-    setSaving(true); try { await createGame({ title, genre, description, code, link: l }); onDone(); } catch (e: any) { setErr(e?.message || "Could not share."); } finally { setSaving(false); }
+    setSaving(true); try {
+      let c = code;
+      if (code.length > 900_000) { const { url } = await upload(bigFile || new File([code], "game.html", { type: "text/html" })); c = "@file:" + url; }
+      await createGame({ title, genre, description, code: c, link: l }); onDone(); } catch (e: any) { setErr(e?.message || "Could not share."); } finally { setSaving(false); }
   };
   const inp = "w-full rounded-xl border border-border bg-background p-3 text-sm outline-none";
   return (
@@ -89,7 +102,7 @@ function GameForm({ onClose, onDone }: { onClose: () => void; onDone: () => void
       <div className="flex items-center justify-between"><h3 className="flex items-center gap-2 font-display font-semibold"><Code2 size={17} className="text-primary" /> Add a game</h3><button onClick={onClose}><X size={16} /></button></div>
       <div className="mt-4 grid gap-3 sm:grid-cols-2"><input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Title *" className={inp} /><input value={genre} onChange={(e) => setGenre(e.target.value)} placeholder="Genre (Arcade, Puzzle…)" className={inp} /></div>
       <input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Short description" className={inp + " mt-3"} />
-      <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={8} spellCheck={false} placeholder={"Paste a full HTML game, or plain JavaScript (gets a <canvas id=\"c\"> to draw on)"} className={inp + " mt-3 font-mono text-xs"} />
+      <textarea value={code} onChange={(e) => { setCode(e.target.value); setBigFile(null); }} rows={8} spellCheck={false} placeholder={"Paste a full HTML game, or plain JavaScript (gets a <canvas id=\"c\"> to draw on)"} className={inp + " mt-3 font-mono text-xs"} />
       <div className="mt-2 flex flex-wrap gap-2">
         <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs hover:bg-secondary"><Upload size={13} /> Upload .html / .js<input type="file" accept=".html,.htm,.js,.txt" className="hidden" onChange={(e) => readFile(e.target.files?.[0])} /></label>
         {code && <button onClick={() => setPreview((p) => !p)} className="flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs hover:bg-secondary"><Play size={13} /> {preview ? "Hide preview" : "Test it"}</button>}
@@ -97,7 +110,7 @@ function GameForm({ onClose, onDone }: { onClose: () => void; onDone: () => void
       {preview && code && <iframe title="preview" srcDoc={wrap(code)} sandbox="allow-scripts allow-pointer-lock" className="mt-3 h-80 w-full rounded-xl border border-border bg-black" />}
       <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="…or a link to a hosted game (optional)" className={inp + " mt-3"} />
       {err && <p className="mt-3 text-sm text-destructive">{err}</p>}
-      <button onClick={submit} disabled={saving} className="mt-4 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{saving ? "Sharing…" : "Share game"}</button>
+      <button onClick={submit} disabled={saving || isUploading} className="mt-4 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">{saving ? "Sharing…" : "Share game"}</button>
     </div>
   );
 }

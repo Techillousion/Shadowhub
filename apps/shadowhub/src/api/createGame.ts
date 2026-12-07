@@ -10,7 +10,7 @@ export default createEndpoint({
   execute: async ({ input, context }) => {
     if (!input.title.trim()) throw new Error('Title is required');
     if (!input.code.trim() && !input.link.trim()) throw new Error('Add game code or a link');
-    if (input.code.length > 900_000) throw new Error('Game code is too big (max ~900 KB) — share a link instead');
+    if (!input.code.startsWith('@file:https://') && input.code.length > 900_000) throw new Error('Game code is too big (max ~900 KB) — share a link instead');
     if (input.link && !/^https?:\/\//i.test(input.link)) throw new Error('Link must start with http(s)://');
     const email = context.user.email.toLowerCase();
     const profile = await zite.users.findOne({ filters: { email: context.user.email } });
