@@ -281,6 +281,24 @@
               "inverseFieldId": "fivyycZ8mHJ"
             }
           }
+        },
+        {
+          "id": "fdYNwZcAaXi",
+          "sdkName": "bio",
+          "definition": {
+            "name": "Bio",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmzvkXhNgUa",
+          "sdkName": "banner",
+          "definition": {
+            "name": "Banner",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     },
@@ -952,6 +970,184 @@
           "sdkName": "createdAt",
           "definition": {
             "name": "Created At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "trFXz16fQf2",
+      "sdkName": "customSongs",
+      "name": "Custom Songs",
+      "primaryFieldId": "fokwFA8qL2s",
+      "fields": [
+        {
+          "id": "fokwFA8qL2s",
+          "sdkName": "title",
+          "definition": {
+            "name": "Title",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f7bgf3on7u2",
+          "sdkName": "url",
+          "definition": {
+            "name": "Url",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3MQRLc2Mwr",
+          "sdkName": "source",
+          "definition": {
+            "name": "Source",
+            "type": "single_select",
+            "template": {
+              "options": [
+                {
+                  "value": "i2c9",
+                  "label": "mp3",
+                  "color": "purple"
+                },
+                {
+                  "value": "cyFt",
+                  "label": "youtube",
+                  "color": "orange"
+                }
+              ],
+              "disableColors": false
+            }
+          }
+        },
+        {
+          "id": "fx6JPK6f9DC",
+          "sdkName": "playlist",
+          "definition": {
+            "name": "Playlist",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "frbwCDm4kxD",
+          "sdkName": "ownerEmail",
+          "definition": {
+            "name": "Owner Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f6eWDJcfCm5",
+          "sdkName": "addedAt",
+          "definition": {
+            "name": "Added At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbuJ1pRZFhk",
+      "sdkName": "communityGames",
+      "name": "Community Games",
+      "primaryFieldId": "fwNLQ87Teoh",
+      "fields": [
+        {
+          "id": "fwNLQ87Teoh",
+          "sdkName": "title",
+          "definition": {
+            "name": "Title",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fmz6E1TXiJ7",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftvoEZ58Sim",
+          "sdkName": "genre",
+          "definition": {
+            "name": "Genre",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fgM9yYSe6s4",
+          "sdkName": "gameCode",
+          "definition": {
+            "name": "Game Code",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fuZwnNFteEc",
+          "sdkName": "link",
+          "definition": {
+            "name": "Link",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "fiwjJLrZitT",
+          "sdkName": "authorName",
+          "definition": {
+            "name": "Author Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3UxyVuLtmP",
+          "sdkName": "authorEmail",
+          "definition": {
+            "name": "Author Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "fnyG6EzJZiR",
+          "sdkName": "plays",
+          "definition": {
+            "name": "Plays",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "f1zmtsKYsK1",
+          "sdkName": "sharedAt",
+          "definition": {
+            "name": "Shared At",
             "type": "created_at",
             "template": {
               "timezone": "",

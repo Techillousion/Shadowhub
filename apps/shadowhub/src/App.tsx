@@ -15,8 +15,10 @@ import { Logo, LoadingScreen } from "./components/Brand";
 import { ChatBot } from "./components/ChatBot";
 import { ChatRoom } from "./components/ChatRoom";
 import { CodeVault } from "./components/CodeVault";
-import { MessageSquare, MessagesSquare, Archive } from "lucide-react";
+import { MessageSquare, MessagesSquare, Archive, Joystick } from "lucide-react";
+import { CommunityGames } from "./components/CommunityGames";
 import { HomeHub } from "./components/HomeHub";
+import { ProfilePage, applyAccent } from "./components/ProfilePage";
 import { motion } from "framer-motion";
 
 type Game = {
@@ -113,7 +115,7 @@ const COSMETICS: { id: string; name: string; cost: number; swatch: string }[] = 
 
 const AVATARS = ["🌑", "🦊", "👾", "🛸", "🐉", "⚡", "🔮", "🌸", "🤖", "🎮", "🦅", "💀"];
 const NAV: [string, string, any][] = [
-  ["home", "Home", Home], ["ai", "AI Chat", MessageSquare], ["chatroom", "Chat", MessagesSquare], ["stash", "Stash", Archive], ["tools", "Tools", Wrench], ["learn", "Learn", Sparkles], ["library", "Library", Gamepad2], ["music", "Music", Music], ["catalog", "Catalog", BookOpen],
+  ["home", "Home", Home], ["ai", "AI Chat", MessageSquare], ["chatroom", "Chat", MessagesSquare], ["stash", "Stash", Archive], ["games", "Games", Joystick], ["tools", "Tools", Wrench], ["learn", "Learn", Sparkles], ["library", "Library", Gamepad2], ["music", "Music", Music], ["catalog", "Catalog", BookOpen],
   ["store", "Store", ShoppingBag], ["browser", "Browser", Globe],
   ["council", "Council", Bot], ["achievements", "Achievements", Trophy], ["profile", "Profile", User],
 ];
@@ -158,9 +160,10 @@ export default function App() {
     }
   }, [user?.email, notify]);
 
-  useEffect(() => { if (user?.email) load(); }, [user?.email, load]);
+  useEffect(() => { if (user?.email) { load(); music.refreshSongs(); } }, [user?.email, load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const profile = data?.profile;
+  useEffect(() => { try { applyAccent(JSON.parse(profile?.equippedJson || "{}").accent); } catch { applyAccent(); } }, [profile?.equippedJson]);
   const progress: any[] = data?.progress || [];
   const runs: any[] = data?.runs || [];
   const totalRuns = progress.reduce((n, p) => n + (p.plays || 0), 0);
@@ -404,6 +407,7 @@ export default function App() {
           {page === "tools" && <div className="fadeup"><Tools /></div>}
           {page === "ai" && <ChatBot />}
           {page === "chatroom" && <ChatRoom myEmail={user.email} notify={notify} />}
+          {page === "games" && <CommunityGames notify={notify} />}
           {page === "stash" && <CodeVault notify={notify} />}
           {page === "learn" && <Learn onOpenSim={(id) => { const g = GAMES.find((x) => x.id === id); if (g) openGame(g); }} onAskTutor={() => setPage("council")} />}
           {page === "music" && <MusicPage m={music} />}
@@ -463,52 +467,7 @@ export default function App() {
             </div>
           )}
 
-          {page === "profile" && (
-            <div className="grid gap-5 fadeup lg:grid-cols-3">
-              <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/15 to-card p-6 text-center lg:col-span-1">
-                <div className="mx-auto grid h-24 w-24 place-items-center rounded-full border border-primary/30 bg-card text-5xl pulse-glow">{avatar}</div>
-                <h2 className="mt-4 font-display text-2xl font-bold">{name}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">{tagline}</p>
-                <div className="mt-4 rounded-xl bg-secondary/60 p-3">
-                  <div className="flex items-center justify-between text-xs text-muted-foreground"><span>Level {level}</span><span>Level {level + 1}</span></div>
-                  <div className="mt-2 h-2 overflow-hidden rounded-full bg-background"><div className="h-full rounded-full bg-primary" style={{ width: `${levelProg * 100}%` }} /></div>
-                </div>
-                <p className="mt-4 break-all text-xs text-muted-foreground">{user.email}</p>
-              </div>
-
-              <div className="space-y-5 lg:col-span-2">
-                <div className="rounded-2xl border border-border bg-card p-6">
-                  <h3 className="font-display font-semibold">Edit profile</h3>
-                  <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className="text-xs text-muted-foreground">Display name</label>
-                      <input value={name} onChange={(e) => setName(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none" />
-                    </div>
-                    <div>
-                      <label className="text-xs text-muted-foreground">Tagline</label>
-                      <input value={tagline} onChange={(e) => setTagline(e.target.value)} className="mt-1 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none" />
-                    </div>
-                  </div>
-                  <label className="mt-4 block text-xs text-muted-foreground">Avatar</label>
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {AVATARS.map((a) => <button key={a} onClick={() => setAvatar(a)} className={"grid h-11 w-11 place-items-center rounded-xl border text-xl transition " + (avatar === a ? "border-primary bg-primary/15" : "border-border bg-background hover:bg-secondary")}>{a}</button>)}
-                  </div>
-                  <button onClick={doSaveProfile} className="mt-5 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground">Save profile</button>
-                </div>
-
-                <div className="rounded-2xl border border-border bg-card p-5">
-                  <h3 className="font-display font-semibold">Recent runs</h3>
-                  {runs.length === 0 ? <p className="mt-3 text-sm text-muted-foreground">No runs yet — play a game and it'll show up here, saved automatically.</p>
-                    : runs.slice(0, 12).map((r) => (
-                      <div key={r.id} className="flex items-center justify-between border-b border-border py-2.5 text-sm last:border-0">
-                        <span className="flex items-center gap-2">{r.won && <Trophy size={13} className="text-amber-300" />}{r.gameName || r.gameId}</span>
-                        <span className="text-muted-foreground">{(r.score || 0).toLocaleString()} pts</span>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            </div>
-          )}
+          {page === "profile" && <ProfilePage key={profile?.updatedDate || "p"} profile={profile} email={user.email} level={level} levelProg={levelProg} runs={runs} inventory={inventory} onSaved={load} notify={notify} />}
 
           {page === "game" && (
             <div className="space-y-4 fadeup">

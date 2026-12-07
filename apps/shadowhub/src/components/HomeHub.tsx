@@ -7,7 +7,7 @@ const LAUNCH = [
   { id: "stash", label: "Stash", desc: "Share files, code and links", Icon: Archive },
   { id: "tools", label: "Tools", desc: "Calculators, timers and utilities", Icon: Wrench },
   { id: "learn", label: "Learn", desc: "Flashcards, quizzes and sims", Icon: Sparkles },
-  { id: "library", label: "Games", desc: "Instant-boot arcade library", Icon: Gamepad2 },
+  { id: "games", label: "Games", desc: "Play and share community-made games", Icon: Gamepad2 },
 ];
 
 const container = { hidden: {}, show: { transition: { staggerChildren: 0.06 } } };

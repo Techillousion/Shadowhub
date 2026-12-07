@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Calculator, Timer, StickyNote, Ruler, Dices, Palette, Play, Pause, RotateCcw, Copy, Hourglass, KeyRound, FileText, Percent, CaseSensitive, Binary, Keyboard } from "lucide-react";
+import { FileOpener, TryItEditor } from "./ToolsExtra";
+import { FileCode2, FolderOpen } from "lucide-react";
 import { FocusTimer, PasswordGen, WordCounter, PercentCalc, TextCase, BaseConverter, TypingTest } from "./MoreTools";
 
 const TABS = [
+  { id: "tryit", name: "TryIt Editor", Icon: FileCode2 },
+  { id: "files", name: "File Opener", Icon: FolderOpen },
   { id: "calc", name: "Calculator", Icon: Calculator },
   { id: "timer", name: "Stopwatch", Icon: Timer },
   { id: "notes", name: "Notepad", Icon: StickyNote },
@@ -19,7 +23,7 @@ const TABS = [
 ];
 
 export function Tools() {
-  const [tab, setTab] = useState("calc");
+  const [tab, setTab] = useState("tryit");
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted-foreground">A built-in toolkit — quick utilities that live right inside the hub.</p>
@@ -31,6 +35,8 @@ export function Tools() {
         ))}
       </div>
       <div className="rounded-2xl border border-border bg-card p-6">
+        {tab === "tryit" && <TryItEditor />}
+        {tab === "files" && <FileOpener />}
         {tab === "calc" && <Calc />}
         {tab === "timer" && <Stopwatch />}
         {tab === "notes" && <Notepad />}

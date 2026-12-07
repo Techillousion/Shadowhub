@@ -2,22 +2,34 @@
 
 import { createCaller } from 'zitejs/caller';
 
+import type { default as _AddSongEp } from '../src/api/addSong';
 import type { default as _AiChatEp } from '../src/api/aiChat';
 import type { default as _AskBotEp } from '../src/api/askBot';
 import type { default as _BootstrapEp } from '../src/api/bootstrap';
 import type { default as _ClaimQuestEp } from '../src/api/claimQuest';
 import type { default as _CreateCodeShareEp } from '../src/api/createCodeShare';
+import type { default as _CreateGameEp } from '../src/api/createGame';
 import type { default as _CreateRoomEp } from '../src/api/createRoom';
 import type { default as _DeleteCodeShareEp } from '../src/api/deleteCodeShare';
+import type { default as _DeleteGameEp } from '../src/api/deleteGame';
+import type { default as _DeleteSongEp } from '../src/api/deleteSong';
+import type { default as _GetGameEp } from '../src/api/getGame';
 import type { default as _JoinRoomEp } from '../src/api/joinRoom';
 import type { default as _LeaveRoomEp } from '../src/api/leaveRoom';
 import type { default as _ListChatMessagesEp } from '../src/api/listChatMessages';
 import type { default as _ListCodeSharesEp } from '../src/api/listCodeShares';
+import type { default as _ListGamesEp } from '../src/api/listGames';
 import type { default as _ListRoomsEp } from '../src/api/listRooms';
+import type { default as _ListSongsEp } from '../src/api/listSongs';
 import type { default as _PurchaseEp } from '../src/api/purchase';
 import type { default as _RecordRunEp } from '../src/api/recordRun';
 import type { default as _SaveProfileEp } from '../src/api/saveProfile';
 import type { default as _SendChatMessageEp } from '../src/api/sendChatMessage';
+
+type _AddSongCfg = typeof _AddSongEp;
+export type AddSongInputType = NonNullable<_AddSongCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AddSongCfg['execute']>[0]['input'];
+export type AddSongOutputType = Awaited<ReturnType<_AddSongCfg['execute']>>;
+export const addSong = createCaller<AddSongInputType, AddSongOutputType>('addSong');
 
 type _AiChatCfg = typeof _AiChatEp;
 export type AiChatInputType = NonNullable<_AiChatCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AiChatCfg['execute']>[0]['input'];
@@ -44,6 +56,11 @@ export type CreateCodeShareInputType = NonNullable<_CreateCodeShareCfg['inputSch
 export type CreateCodeShareOutputType = Awaited<ReturnType<_CreateCodeShareCfg['execute']>>;
 export const createCodeShare = createCaller<CreateCodeShareInputType, CreateCodeShareOutputType>('createCodeShare');
 
+type _CreateGameCfg = typeof _CreateGameEp;
+export type CreateGameInputType = NonNullable<_CreateGameCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateGameCfg['execute']>[0]['input'];
+export type CreateGameOutputType = Awaited<ReturnType<_CreateGameCfg['execute']>>;
+export const createGame = createCaller<CreateGameInputType, CreateGameOutputType>('createGame');
+
 type _CreateRoomCfg = typeof _CreateRoomEp;
 export type CreateRoomInputType = NonNullable<_CreateRoomCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateRoomCfg['execute']>[0]['input'];
 export type CreateRoomOutputType = Awaited<ReturnType<_CreateRoomCfg['execute']>>;
@@ -53,6 +70,21 @@ type _DeleteCodeShareCfg = typeof _DeleteCodeShareEp;
 export type DeleteCodeShareInputType = NonNullable<_DeleteCodeShareCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_DeleteCodeShareCfg['execute']>[0]['input'];
 export type DeleteCodeShareOutputType = Awaited<ReturnType<_DeleteCodeShareCfg['execute']>>;
 export const deleteCodeShare = createCaller<DeleteCodeShareInputType, DeleteCodeShareOutputType>('deleteCodeShare');
+
+type _DeleteGameCfg = typeof _DeleteGameEp;
+export type DeleteGameInputType = NonNullable<_DeleteGameCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_DeleteGameCfg['execute']>[0]['input'];
+export type DeleteGameOutputType = Awaited<ReturnType<_DeleteGameCfg['execute']>>;
+export const deleteGame = createCaller<DeleteGameInputType, DeleteGameOutputType>('deleteGame');
+
+type _DeleteSongCfg = typeof _DeleteSongEp;
+export type DeleteSongInputType = NonNullable<_DeleteSongCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_DeleteSongCfg['execute']>[0]['input'];
+export type DeleteSongOutputType = Awaited<ReturnType<_DeleteSongCfg['execute']>>;
+export const deleteSong = createCaller<DeleteSongInputType, DeleteSongOutputType>('deleteSong');
+
+type _GetGameCfg = typeof _GetGameEp;
+export type GetGameInputType = NonNullable<_GetGameCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetGameCfg['execute']>[0]['input'];
+export type GetGameOutputType = Awaited<ReturnType<_GetGameCfg['execute']>>;
+export const getGame = createCaller<GetGameInputType, GetGameOutputType>('getGame');
 
 type _JoinRoomCfg = typeof _JoinRoomEp;
 export type JoinRoomInputType = NonNullable<_JoinRoomCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_JoinRoomCfg['execute']>[0]['input'];
@@ -74,10 +106,20 @@ export type ListCodeSharesInputType = NonNullable<_ListCodeSharesCfg['inputSchem
 export type ListCodeSharesOutputType = Awaited<ReturnType<_ListCodeSharesCfg['execute']>>;
 export const listCodeShares = createCaller<ListCodeSharesInputType, ListCodeSharesOutputType>('listCodeShares');
 
+type _ListGamesCfg = typeof _ListGamesEp;
+export type ListGamesInputType = NonNullable<_ListGamesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListGamesCfg['execute']>[0]['input'];
+export type ListGamesOutputType = Awaited<ReturnType<_ListGamesCfg['execute']>>;
+export const listGames = createCaller<ListGamesInputType, ListGamesOutputType>('listGames');
+
 type _ListRoomsCfg = typeof _ListRoomsEp;
 export type ListRoomsInputType = NonNullable<_ListRoomsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListRoomsCfg['execute']>[0]['input'];
 export type ListRoomsOutputType = Awaited<ReturnType<_ListRoomsCfg['execute']>>;
 export const listRooms = createCaller<ListRoomsInputType, ListRoomsOutputType>('listRooms');
+
+type _ListSongsCfg = typeof _ListSongsEp;
+export type ListSongsInputType = NonNullable<_ListSongsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListSongsCfg['execute']>[0]['input'];
+export type ListSongsOutputType = Awaited<ReturnType<_ListSongsCfg['execute']>>;
+export const listSongs = createCaller<ListSongsInputType, ListSongsOutputType>('listSongs');
 
 type _PurchaseCfg = typeof _PurchaseEp;
 export type PurchaseInputType = NonNullable<_PurchaseCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_PurchaseCfg['execute']>[0]['input'];
@@ -101,18 +143,25 @@ export const sendChatMessage = createCaller<SendChatMessageInputType, SendChatMe
 
 
 export const api = {
+  addSong,
   aiChat,
   askBot,
   bootstrap,
   claimQuest,
   createCodeShare,
+  createGame,
   createRoom,
   deleteCodeShare,
+  deleteGame,
+  deleteSong,
+  getGame,
   joinRoom,
   leaveRoom,
   listChatMessages,
   listCodeShares,
+  listGames,
   listRooms,
+  listSongs,
   purchase,
   recordRun,
   saveProfile,

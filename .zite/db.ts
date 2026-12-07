@@ -126,6 +126,8 @@ export type UsersRecordType = {
   unlockedGamesJson?: string;
   /** Links to aiAgents ("AI Agents"). Single record only. "AI Agents" */
   aiAgents?: string | string[];
+  bio?: string;
+  banner?: string;
 };
 
 /** What you may write when creating or updating a record in the "Users" table. */
@@ -156,6 +158,8 @@ export type UsersRecordInput = {
   equippedJson: string | null;
   unlockedGamesJson: string | null;
   aiAgents: string | string[] | null;
+  bio: string | null;
+  banner: string | null;
 };
 
 /** A record in the "GameProgress" table, as it is read back. */
@@ -368,6 +372,57 @@ export type ChatRoomsRecordInput = {
   icon: string | null;
 };
 
+/** A record in the "Custom Songs" table, as it is read back. */
+export type CustomSongsRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  url?: string;
+  source?: "mp3" | "youtube" | string;
+  playlist?: string;
+  ownerEmail?: string;
+  /** Read-only. "Added At". Auto-set when record was created (ISO 8601) */
+  addedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Custom Songs" table. */
+export type CustomSongsRecordInput = {
+  title: string | null;
+  url: string | null;
+  source: "mp3" | "youtube" | string | null;
+  playlist: string | null;
+  ownerEmail: string | null;
+};
+
+/** A record in the "Community Games" table, as it is read back. */
+export type CommunityGamesRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  description?: string;
+  genre?: string;
+  gameCode?: string;
+  link?: string;
+  authorName?: string;
+  authorEmail?: string;
+  /** "Plays". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  plays?: number;
+  /** Read-only. "Shared At". Auto-set when record was created (ISO 8601) */
+  sharedAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Community Games" table. */
+export type CommunityGamesRecordInput = {
+  title: string | null;
+  description: string | null;
+  genre: string | null;
+  gameCode: string | null;
+  link: string | null;
+  authorName: string | null;
+  authorEmail: string | null;
+  plays: string | number | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -387,6 +442,8 @@ export const zite = {
   codeShares: createTableClient<CodeSharesRecordType, CodeSharesRecordInput>('CodeShares'), // "Code Shares"
   botChats: createTableClient<BotChatsRecordType, BotChatsRecordInput>('BotChats'), // "Bot Chats"
   chatRooms: createTableClient<ChatRoomsRecordType, ChatRoomsRecordInput>('ChatRooms'), // "Chat Rooms"
+  customSongs: createTableClient<CustomSongsRecordType, CustomSongsRecordInput>('CustomSongs'), // "Custom Songs"
+  communityGames: createTableClient<CommunityGamesRecordType, CommunityGamesRecordInput>('CommunityGames'), // "Community Games"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };
