@@ -15,7 +15,9 @@ import { Logo, LoadingScreen } from "./components/Brand";
 import { ChatBot } from "./components/ChatBot";
 import { ChatRoom } from "./components/ChatRoom";
 import { CodeVault } from "./components/CodeVault";
-import { MessageSquare, MessagesSquare, Code2 } from "lucide-react";
+import { MessageSquare, MessagesSquare, Archive } from "lucide-react";
+import { HomeHub } from "./components/HomeHub";
+import { motion } from "framer-motion";
 
 type Game = {
   id: string; name: string; category: string; desc: string;
@@ -111,8 +113,8 @@ const COSMETICS: { id: string; name: string; cost: number; swatch: string }[] = 
 
 const AVATARS = ["🌑", "🦊", "👾", "🛸", "🐉", "⚡", "🔮", "🌸", "🤖", "🎮", "🦅", "💀"];
 const NAV: [string, string, any][] = [
-  ["home", "Home", Home], ["ai", "AI Chat", MessageSquare], ["chatroom", "Chatroom", MessagesSquare], ["code", "Code Vault", Code2], ["learn", "Learn", Sparkles], ["library", "Library", Gamepad2], ["music", "Music", Music], ["catalog", "Catalog", BookOpen],
-  ["store", "Store", ShoppingBag], ["tools", "Tools", Wrench], ["browser", "Browser", Globe],
+  ["home", "Home", Home], ["ai", "AI Chat", MessageSquare], ["chatroom", "Chat", MessagesSquare], ["stash", "Stash", Archive], ["tools", "Tools", Wrench], ["learn", "Learn", Sparkles], ["library", "Library", Gamepad2], ["music", "Music", Music], ["catalog", "Catalog", BookOpen],
+  ["store", "Store", ShoppingBag], ["browser", "Browser", Globe],
   ["council", "Council", Bot], ["achievements", "Achievements", Trophy], ["profile", "Profile", User],
 ];
 
@@ -266,7 +268,7 @@ export default function App() {
         </div>
         <nav className="mt-8 space-y-1 overflow-y-auto">
           {NAV.map(([id, label, Icon]) => (
-            <button key={id} onClick={() => setPage(id as Page)} className={"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition " + (page === id ? "bg-primary/20 text-foreground" : "text-muted-foreground hover:bg-secondary")}>
+            <button key={id} onClick={() => setPage(id as Page)} className={"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition " + (page === id ? "bg-primary/20 text-foreground shadow-[inset_3px_0_0_hsl(var(--primary))]" : "text-muted-foreground hover:translate-x-1 hover:bg-secondary")}>
               <Icon size={17} />{label}
             </button>
           ))}
@@ -298,27 +300,10 @@ export default function App() {
           </div>
         </header>
 
-        <div className="mx-auto max-w-7xl space-y-6 p-4 pb-28 md:p-8">
+        <motion.div key={page} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="mx-auto max-w-7xl space-y-6 p-4 pb-28 md:p-8">
           {page === "home" && (
             <div className="space-y-6 fadeup">
-              <section className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/25 via-card to-accent/10 p-8">
-                <div className="font-mono text-xs uppercase tracking-[.3em] text-primary/80">Welcome back, {name}</div>
-                <h2 className="mt-3 max-w-xl font-display text-4xl font-bold glow-text">Find your next high score.</h2>
-                <p className="mt-3 max-w-xl text-sm text-muted-foreground">A dark arcade hub — quick games that boot instantly, progress that saves itself, daily quests, a store, your own AI council, and a toolkit.</p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <button onClick={() => setPage("library")} className="rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:brightness-110">Explore library</button>
-                  <button onClick={() => openGame(GAMES[0])} className="rounded-xl border border-border bg-card px-5 py-3 text-sm font-semibold transition hover:bg-secondary">Quick play</button>
-                </div>
-              </section>
-
-              <div className="grid gap-3 sm:grid-cols-4">
-                {[["Total runs", totalRuns, Flame], ["Total score", totalScore, Target], ["Games played", played, Gamepad2], ["Tokens", tokens, Sparkles]].map(([l, v, I]: any) => (
-                  <div key={l} className="rounded-2xl border border-border bg-card p-5">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground"><I size={14} className="text-primary" />{l}</div>
-                    <div className="mt-2 font-display text-3xl font-bold">{Number(v).toLocaleString()}</div>
-                  </div>
-                ))}
-              </div>
+              <HomeHub name={name} avatar={avatar} level={level} levelProg={levelProg} stats={{ runs: totalRuns, score: totalScore, played, tokens }} go={(p) => setPage(p as Page)} />
 
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-2xl font-semibold">Featured</h2>
@@ -418,8 +403,8 @@ export default function App() {
 
           {page === "tools" && <div className="fadeup"><Tools /></div>}
           {page === "ai" && <ChatBot />}
-          {page === "chatroom" && <ChatRoom myEmail={user.email} />}
-          {page === "code" && <CodeVault notify={notify} />}
+          {page === "chatroom" && <ChatRoom myEmail={user.email} notify={notify} />}
+          {page === "stash" && <CodeVault notify={notify} />}
           {page === "learn" && <Learn onOpenSim={(id) => { const g = GAMES.find((x) => x.id === id); if (g) openGame(g); }} onAskTutor={() => setPage("council")} />}
           {page === "music" && <MusicPage m={music} />}
 
@@ -582,10 +567,10 @@ export default function App() {
               </div>
             </div>
           )}
-        </div>
+        </motion.div>
 
         <nav className="fixed inset-x-0 bottom-0 z-30 flex justify-around border-t border-border bg-card/95 p-2 backdrop-blur-xl lg:hidden">
-          {NAV.slice(0, 5).map(([id, label, Icon]) => (
+          {NAV.slice(0, 6).map(([id, label, Icon]) => (
             <button key={id} onClick={() => setPage(id as Page)} className={"flex flex-col items-center gap-1 px-2 py-1 text-[10px] " + (page === id ? "text-primary" : "text-muted-foreground")}><Icon size={18} />{label}</button>
           ))}
         </nav>

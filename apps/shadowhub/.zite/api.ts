@@ -7,9 +7,13 @@ import type { default as _AskBotEp } from '../src/api/askBot';
 import type { default as _BootstrapEp } from '../src/api/bootstrap';
 import type { default as _ClaimQuestEp } from '../src/api/claimQuest';
 import type { default as _CreateCodeShareEp } from '../src/api/createCodeShare';
+import type { default as _CreateRoomEp } from '../src/api/createRoom';
 import type { default as _DeleteCodeShareEp } from '../src/api/deleteCodeShare';
+import type { default as _JoinRoomEp } from '../src/api/joinRoom';
+import type { default as _LeaveRoomEp } from '../src/api/leaveRoom';
 import type { default as _ListChatMessagesEp } from '../src/api/listChatMessages';
 import type { default as _ListCodeSharesEp } from '../src/api/listCodeShares';
+import type { default as _ListRoomsEp } from '../src/api/listRooms';
 import type { default as _PurchaseEp } from '../src/api/purchase';
 import type { default as _RecordRunEp } from '../src/api/recordRun';
 import type { default as _SaveProfileEp } from '../src/api/saveProfile';
@@ -40,10 +44,25 @@ export type CreateCodeShareInputType = NonNullable<_CreateCodeShareCfg['inputSch
 export type CreateCodeShareOutputType = Awaited<ReturnType<_CreateCodeShareCfg['execute']>>;
 export const createCodeShare = createCaller<CreateCodeShareInputType, CreateCodeShareOutputType>('createCodeShare');
 
+type _CreateRoomCfg = typeof _CreateRoomEp;
+export type CreateRoomInputType = NonNullable<_CreateRoomCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateRoomCfg['execute']>[0]['input'];
+export type CreateRoomOutputType = Awaited<ReturnType<_CreateRoomCfg['execute']>>;
+export const createRoom = createCaller<CreateRoomInputType, CreateRoomOutputType>('createRoom');
+
 type _DeleteCodeShareCfg = typeof _DeleteCodeShareEp;
 export type DeleteCodeShareInputType = NonNullable<_DeleteCodeShareCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_DeleteCodeShareCfg['execute']>[0]['input'];
 export type DeleteCodeShareOutputType = Awaited<ReturnType<_DeleteCodeShareCfg['execute']>>;
 export const deleteCodeShare = createCaller<DeleteCodeShareInputType, DeleteCodeShareOutputType>('deleteCodeShare');
+
+type _JoinRoomCfg = typeof _JoinRoomEp;
+export type JoinRoomInputType = NonNullable<_JoinRoomCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_JoinRoomCfg['execute']>[0]['input'];
+export type JoinRoomOutputType = Awaited<ReturnType<_JoinRoomCfg['execute']>>;
+export const joinRoom = createCaller<JoinRoomInputType, JoinRoomOutputType>('joinRoom');
+
+type _LeaveRoomCfg = typeof _LeaveRoomEp;
+export type LeaveRoomInputType = NonNullable<_LeaveRoomCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_LeaveRoomCfg['execute']>[0]['input'];
+export type LeaveRoomOutputType = Awaited<ReturnType<_LeaveRoomCfg['execute']>>;
+export const leaveRoom = createCaller<LeaveRoomInputType, LeaveRoomOutputType>('leaveRoom');
 
 type _ListChatMessagesCfg = typeof _ListChatMessagesEp;
 export type ListChatMessagesInputType = NonNullable<_ListChatMessagesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListChatMessagesCfg['execute']>[0]['input'];
@@ -54,6 +73,11 @@ type _ListCodeSharesCfg = typeof _ListCodeSharesEp;
 export type ListCodeSharesInputType = NonNullable<_ListCodeSharesCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListCodeSharesCfg['execute']>[0]['input'];
 export type ListCodeSharesOutputType = Awaited<ReturnType<_ListCodeSharesCfg['execute']>>;
 export const listCodeShares = createCaller<ListCodeSharesInputType, ListCodeSharesOutputType>('listCodeShares');
+
+type _ListRoomsCfg = typeof _ListRoomsEp;
+export type ListRoomsInputType = NonNullable<_ListRoomsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListRoomsCfg['execute']>[0]['input'];
+export type ListRoomsOutputType = Awaited<ReturnType<_ListRoomsCfg['execute']>>;
+export const listRooms = createCaller<ListRoomsInputType, ListRoomsOutputType>('listRooms');
 
 type _PurchaseCfg = typeof _PurchaseEp;
 export type PurchaseInputType = NonNullable<_PurchaseCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_PurchaseCfg['execute']>[0]['input'];
@@ -82,9 +106,13 @@ export const api = {
   bootstrap,
   claimQuest,
   createCodeShare,
+  createRoom,
   deleteCodeShare,
+  joinRoom,
+  leaveRoom,
   listChatMessages,
   listCodeShares,
+  listRooms,
   purchase,
   recordRun,
   saveProfile,

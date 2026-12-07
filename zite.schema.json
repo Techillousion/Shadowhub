@@ -734,6 +734,24 @@
               "displayTimeZone": false
             }
           }
+        },
+        {
+          "id": "fcpcTCgqie1",
+          "sdkName": "isSpoiler",
+          "definition": {
+            "name": "Is Spoiler",
+            "type": "checkbox",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftHp23To7d5",
+          "sdkName": "voiceUrl",
+          "definition": {
+            "name": "Voice Url",
+            "type": "url",
+            "template": {}
+          }
         }
       ]
     },
@@ -867,6 +885,73 @@
           "sdkName": "askedAt",
           "definition": {
             "name": "Asked At",
+            "type": "created_at",
+            "template": {
+              "timezone": "",
+              "dateFormat": "local",
+              "timeFormat": "12h",
+              "displayTimeZone": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "tbMi3AtDd8y",
+      "sdkName": "chatRooms",
+      "name": "Chat Rooms",
+      "primaryFieldId": "f31UMicz6jt",
+      "fields": [
+        {
+          "id": "f31UMicz6jt",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbdddcWyFmd",
+          "sdkName": "joinCode",
+          "definition": {
+            "name": "Join Code",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwrWDiCXizX",
+          "sdkName": "ownerEmail",
+          "definition": {
+            "name": "Owner Email",
+            "type": "email",
+            "template": {}
+          }
+        },
+        {
+          "id": "f5YJxwUXKuS",
+          "sdkName": "memberEmails",
+          "definition": {
+            "name": "Member Emails",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1tB6bBSkc8",
+          "sdkName": "icon",
+          "definition": {
+            "name": "Icon",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fxjHHp65bH5",
+          "sdkName": "createdAt",
+          "definition": {
+            "name": "Created At",
             "type": "created_at",
             "template": {
               "timezone": "",

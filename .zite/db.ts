@@ -287,6 +287,8 @@ export type ChatRoomMessagesRecordType = {
   authorAvatar?: string;
   /** Read-only. "Sent At". Auto-set when record was created (ISO 8601) */
   sentAt?: string;
+  isSpoiler?: boolean;
+  voiceUrl?: string;
 };
 
 /** What you may write when creating or updating a record in the "Chat Room Messages" table. */
@@ -296,6 +298,8 @@ export type ChatRoomMessagesRecordInput = {
   authorName: string | null;
   authorEmail: string | null;
   authorAvatar: string | null;
+  isSpoiler: string | boolean | null;
+  voiceUrl: string | null;
 };
 
 /** A record in the "Code Shares" table, as it is read back. */
@@ -342,6 +346,28 @@ export type BotChatsRecordInput = {
   userEmail: string | null;
 };
 
+/** A record in the "Chat Rooms" table, as it is read back. */
+export type ChatRoomsRecordType = {
+  id: string;
+  /** Primary field. "Name" */
+  name?: string;
+  joinCode?: string;
+  ownerEmail?: string;
+  memberEmails?: string;
+  icon?: string;
+  /** Read-only. "Created At". Auto-set when record was created (ISO 8601) */
+  createdAt?: string;
+};
+
+/** What you may write when creating or updating a record in the "Chat Rooms" table. */
+export type ChatRoomsRecordInput = {
+  name: string | null;
+  joinCode: string | null;
+  ownerEmail: string | null;
+  memberEmails: string | null;
+  icon: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -360,6 +386,7 @@ export const zite = {
   chatRoomMessages: createTableClient<ChatRoomMessagesRecordType, ChatRoomMessagesRecordInput>('ChatRoomMessages'), // "Chat Room Messages"
   codeShares: createTableClient<CodeSharesRecordType, CodeSharesRecordInput>('CodeShares'), // "Code Shares"
   botChats: createTableClient<BotChatsRecordType, BotChatsRecordInput>('BotChats'), // "Bot Chats"
+  chatRooms: createTableClient<ChatRoomsRecordType, ChatRoomsRecordInput>('ChatRooms'), // "Chat Rooms"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };
