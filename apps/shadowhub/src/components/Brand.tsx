@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 
 export function Logo({ size = 36 }: { size?: number }) {
   return (
@@ -16,30 +17,51 @@ export function Logo({ size = 36 }: { size?: number }) {
   );
 }
 
-const TIPS = ["Booting game engines…", "Tuning the phonk generator…", "Growing simulation plants…", "Syncing your save…", "Warming up the AI tutor…"];
+const TIPS = ["Booting game engines", "Tuning the phonk generator", "Growing simulation plants", "Syncing your save", "Warming up the AI tutor", "Polishing the arcade cabinets"];
 
 export function LoadingScreen({ label }: { label?: string }) {
-  const [pct, setPct] = useState(8);
+  const [pct, setPct] = useState(6);
   const [tip, setTip] = useState(0);
   useEffect(() => {
-    const a = setInterval(() => setPct((p) => Math.min(94, p + Math.random() * 9)), 180);
-    const b = setInterval(() => setTip((t) => (t + 1) % TIPS.length), 1100);
+    const a = setInterval(() => setPct((p) => Math.min(96, p + (100 - p) * 0.06 + Math.random() * 2)), 120);
+    const b = setInterval(() => setTip((t) => (t + 1) % TIPS.length), 1400);
     return () => { clearInterval(a); clearInterval(b); };
   }, []);
   return (
-    <div className="fixed inset-0 z-[100] grid place-items-center bg-background text-foreground">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-[100] grid place-items-center overflow-hidden bg-background text-foreground">
       <div className="aurora" /><div className="grid-veil" />
-      <div className="relative flex flex-col items-center fadeup">
-        <div className="relative">
-          <div className="absolute inset-0 animate-ping rounded-full bg-primary/20" />
-          <div className="relative animate-float"><Logo size={88} /></div>
+      {Array.from({ length: 18 }).map((_, i) => (
+        <motion.span key={i} className="absolute h-1 w-1 rounded-full bg-primary/60"
+          style={{ left: `${(i * 53) % 100}%`, top: `${(i * 37) % 100}%` }}
+          animate={{ y: [0, -40, 0], opacity: [0.1, 0.8, 0.1] }} transition={{ duration: 3 + (i % 4), repeat: Infinity, delay: i * 0.2 }} />
+      ))}
+      <div className="relative flex flex-col items-center">
+        <div className="relative grid h-44 w-44 place-items-center">
+          <motion.div className="absolute inset-0 rounded-full border-2 border-transparent border-t-primary border-r-primary/40" animate={{ rotate: 360 }} transition={{ duration: 1.6, repeat: Infinity, ease: "linear" }} />
+          <motion.div className="absolute inset-4 rounded-full border-2 border-transparent border-b-accent border-l-accent/40" animate={{ rotate: -360 }} transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }} />
+          <div className="absolute inset-8 rounded-full bg-primary/15 blur-2xl" />
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: [1, 1.06, 1], opacity: 1 }} transition={{ scale: { duration: 2, repeat: Infinity }, opacity: { duration: 0.5 } }}><Logo size={80} /></motion.div>
         </div>
-        <h1 className="mt-6 font-display text-3xl font-bold tracking-[.25em] glow-text">SHADOWHUB</h1>
-        <div className="mt-6 h-1.5 w-64 overflow-hidden rounded-full bg-secondary">
-          <div className="h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-200" style={{ width: `${pct}%` }} />
+        <div className="mt-6 flex">
+          {"SHADOWHUB".split("").map((c, i) => (
+            <motion.span key={i} initial={{ opacity: 0, y: 12, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ delay: 0.15 + i * 0.06 }}
+              className="font-display text-3xl font-bold tracking-[.25em] glow-text">{c}</motion.span>
+          ))}
         </div>
-        <p className="mt-3 h-4 font-mono text-xs text-muted-foreground">{label || TIPS[tip]}</p>
+        <div className="mt-7 w-72">
+          <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
+            <div className="relative h-full rounded-full bg-gradient-to-r from-primary to-accent transition-all duration-200" style={{ width: `${pct}%` }}>
+              <motion.div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/50 to-transparent" animate={{ x: ["-100%", "100%"] }} transition={{ duration: 1.2, repeat: Infinity }} />
+            </div>
+          </div>
+          <div className="mt-3 flex justify-between font-mono text-xs text-muted-foreground">
+            <AnimatePresence mode="wait">
+              <motion.span key={label || tip} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>{label || TIPS[tip] + "…"}</motion.span>
+            </AnimatePresence>
+            <span className="tabular-nums text-primary">{Math.round(pct)}%</span>
+          </div>
+        </div>
       </div>
-    </div>
+    </motion.div>
   );
 }
