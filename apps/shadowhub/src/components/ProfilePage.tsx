@@ -2,7 +2,8 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { saveProfile } from "zitejs/api";
 import { logout } from "zitejs/auth";
-import { User, Palette, Shield, LogOut, Trophy, Check, Loader2 } from "lucide-react";
+import { User, Palette, Shield, LogOut, Trophy, Check, Loader2, BarChart3, Clock, Gamepad2, Flame } from "lucide-react";
+import { ProfileStats } from "./ProfileStats";
 
 export const ACCENTS: { id: string; name: string; hsl: string }[] = [
   { id: "accent-violet", name: "Violet", hsl: "265 95% 68%" },
@@ -17,11 +18,11 @@ export function applyAccent(id?: string) {
 }
 const AVATARS = ["🌑", "🦊", "👾", "🛸", "🐉", "⚡", "🔮", "🌸", "🤖", "🎮", "🦅", "💀"];
 
-type Props = { profile: any; email: string; level: number; levelProg: number; runs: any[]; inventory: string[]; onSaved: () => Promise<void>; notify: (s: string) => void };
+type Props = { profile: any; email: string; level: number; levelProg: number; runs: any[]; progress: any[]; inventory: string[]; onSaved: () => Promise<void>; notify: (s: string) => void };
 
-export function ProfilePage({ profile, email, level, levelProg, runs, inventory, onSaved, notify }: Props) {
+export function ProfilePage({ profile, email, level, levelProg, runs, progress, inventory, onSaved, notify }: Props) {
   const equipped = (() => { try { return JSON.parse(profile?.equippedJson || "{}"); } catch { return {}; } })();
-  const [tab, setTab] = useState<"profile" | "look" | "account">("profile");
+  const [tab, setTab] = useState<"profile" | "stats" | "look" | "account">("profile");
   const [name, setName] = useState(profile?.displayName || "Pilot");
   const [tagline, setTagline] = useState(profile?.tagline || "");
   const [bio, setBio] = useState(profile?.bio || "");
@@ -37,7 +38,7 @@ export function ProfilePage({ profile, email, level, levelProg, runs, inventory,
     catch (e) { console.error(e); notify("Could not save profile."); } finally { setSaving(false); }
   };
   const inp = "mt-1 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-primary";
-  const TABS = [["profile", "Profile", User], ["look", "Appearance", Palette], ["account", "Account", Shield]] as const;
+  const TABS = [["profile", "Profile", User], ["stats", "Stats", BarChart3], ["look", "Appearance", Palette], ["account", "Account", Shield]] as const;
 
   return (
     <div className="space-y-5 fadeup">
@@ -45,7 +46,7 @@ export function ProfilePage({ profile, email, level, levelProg, runs, inventory,
         <div className={"h-32 bg-gradient-to-br " + banner} />
         <div className="-mt-12 flex flex-wrap items-end gap-4 px-6 pb-5">
           <motion.div whileHover={{ scale: 1.05, rotate: -4 }} className="grid h-24 w-24 place-items-center rounded-full border-4 border-card bg-background text-5xl pulse-glow">{avatar}</motion.div>
-          <div className="min-w-0 flex-1"><h2 className="font-display text-2xl font-bold">{name || "Pilot"}</h2><p className="text-sm text-muted-foreground">{tagline}</p></div>
+          <div className="min-w-0 flex-1"><h2 className="font-display text-2xl font-bold">{name || "Pilot"}</h2><p className="text-sm text-muted-foreground">{tagline}</p>{profile?.bio && <p className="mt-1 max-w-xl text-xs text-muted-foreground/80 line-clamp-2">{profile.bio}</p>}</div>
           <div className="w-44 text-xs text-muted-foreground"><div className="flex justify-between"><span>Level {level}</span><span>{level + 1}</span></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-background"><motion.div className="h-full bg-primary" initial={{ width: 0 }} animate={{ width: `${levelProg * 100}%` }} /></div></div>
         </div>
       </div>
@@ -69,6 +70,8 @@ export function ProfilePage({ profile, email, level, levelProg, runs, inventory,
           <div className="mt-2 flex flex-wrap gap-2">{AVATARS.map((a) => <motion.button whileTap={{ scale: 0.9 }} key={a} onClick={() => setAvatar(a)} className={"grid h-11 w-11 place-items-center rounded-xl border text-xl " + (avatar === a ? "border-primary bg-primary/15" : "border-border bg-background hover:bg-secondary")}>{a}</motion.button>)}</div>
         </div>
       )}
+
+      {tab === "stats" && <ProfileStats progress={progress} runs={runs} tokens={profile?.tokens || 0} level={level} icons={{ Clock, Gamepad2, Flame, Trophy }} />}
 
       {tab === "look" && (
         <div className="space-y-5 rounded-2xl border border-border bg-card p-6">
@@ -102,7 +105,7 @@ export function ProfilePage({ profile, email, level, levelProg, runs, inventory,
         </div>
       )}
 
-      {tab !== "account" && <button onClick={save} disabled={saving} className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">{saving && <Loader2 size={15} className="animate-spin" />} Save changes</button>}
+      {(tab === "profile" || tab === "look") && <button onClick={save} disabled={saving} className="flex items-center gap-2 rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground disabled:opacity-50">{saving && <Loader2 size={15} className="animate-spin" />} Save changes</button>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth, loginWithRedirect, logout } from "zitejs/auth";
-import { bootstrap, recordRun, saveProfile, claimQuest, purchase, aiChat } from "zitejs/api";
+import { bootstrap, startRun, finishRun, saveProfile, claimQuest, purchase, aiChat } from "zitejs/api";
 import {
   Home, Gamepad2, BookOpen, ShoppingBag, User, Globe, Bot, Trophy, Search, Play,
   LogOut, ArrowLeft, ExternalLink, Download, Wrench, Music, Music2, Sparkles,
@@ -137,7 +137,10 @@ export default function App() {
   const [frameUrl, setFrameUrl] = useState("https://wikipedia.org");
   const [agent, setAgent] = useState("shadow_guide"), [message, setMessage] = useState(""), [sending, setSending] = useState(false);
   const [chat, setChat] = useState<any[]>([]);
-  const [runScore, setRunScore] = useState("");
+  const [runId, setRunId] = useState<string | null>(null);
+  const [runStart, setRunStart] = useState(0);
+  const [nowTick, setNowTick] = useState(Date.now());
+  useEffect(() => { if (!runId) return; const t = setInterval(() => setNowTick(Date.now()), 1000); return () => clearInterval(t); }, [runId]);
 
   const notify = useCallback((s: string) => { setToast(s); window.setTimeout(() => setToast(""), 2600); }, []);
 
@@ -181,17 +184,19 @@ export default function App() {
   const openGame = (g: Game) => {
     if (g.soon) { notify(`${g.name} is coming soon.`); return; }
     if (g.locked && !unlockedGames.includes(g.id)) { setPage("store"); notify("Unlock this title in the Store."); return; }
-    setGame(g); setRunScore(""); setPage("game");
+    setGame(g); setRunId(null); setPage("game");
   };
 
-  const logRun = async (won: boolean) => {
-    const score = Math.max(0, parseInt(runScore || "0", 10) || 0);
+  const beginRun = async () => {
+    try { const r = await startRun({ gameId: game.id, gameName: game.name }); setRunId(r.runId); setRunStart(Date.now()); setNowTick(Date.now()); notify("Session started — play, then end it to earn rewards."); }
+    catch (e) { console.error(e); notify("Could not start the session."); }
+  };
+  const endRun = async () => {
+    if (!runId) return;
     try {
-      const r = await recordRun({ gameId: game.id, gameName: game.name, score, level: 1, seconds: 0, won });
-      await load();
-      notify(`Run saved — +${r.tokensAwarded} tokens.`);
-      setRunScore("");
-    } catch (e) { console.error(e); notify("Could not save the run."); }
+      const r = await finishRun({ runId }); setRunId(null); await load();
+      notify(r.counted ? `Run saved — ${Math.floor(r.seconds / 60)}m ${r.seconds % 60}s played, +${r.tokensAwarded} tokens.` : "Play at least 30 seconds for a run to count.");
+    } catch (e) { console.error(e); setRunId(null); notify("Could not save the run."); }
   };
 
   const doSaveProfile = async () => {
@@ -467,7 +472,7 @@ export default function App() {
             </div>
           )}
 
-          {page === "profile" && <ProfilePage key={profile?.updatedDate || "p"} profile={profile} email={user.email} level={level} levelProg={levelProg} runs={runs} inventory={inventory} onSaved={load} notify={notify} />}
+          {page === "profile" && <ProfilePage key={profile?.updatedDate || "p"} profile={profile} progress={progress} email={user.email} level={level} levelProg={levelProg} runs={runs} inventory={inventory} onSaved={load} notify={notify} />}
 
           {page === "game" && (
             <div className="space-y-4 fadeup">
@@ -494,32 +499,30 @@ export default function App() {
                     <div className="mt-3 overflow-hidden rounded-2xl border border-border bg-black">
                       <iframe id="hub-game-frame" key={game.id} title={game.name} src={game.src} className="h-[70vh] w-full" sandbox="allow-scripts allow-same-origin allow-pointer-lock allow-forms allow-popups" allow="autoplay; fullscreen; gamepad" allowFullScreen />
                     </div>
-                    <div className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl bg-secondary/50 p-4">
-                      <div>
-                        <label className="text-xs text-muted-foreground">Log your score</label>
-                        <input value={runScore} onChange={(e) => setRunScore(e.target.value.replace(/[^0-9]/g, ""))} placeholder="0" className="mt-1 w-32 rounded-xl border border-border bg-background p-2.5 text-sm outline-none" />
-                      </div>
-                      <button onClick={() => logRun(true)} className="rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-emerald-950">Save as win</button>
-                      <button onClick={() => logRun(false)} className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm">Save run</button>
-                      <span className="text-xs text-muted-foreground">Logging a run saves progress and earns tokens.</span>
+                    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary/50 p-4">
+                      {runId ? (<><span className="font-mono text-lg tabular-nums">{String(Math.floor(Math.floor((nowTick - runStart) / 1000) / 60)).padStart(2, "0")}:{String(Math.floor((nowTick - runStart) / 1000) % 60).padStart(2, "0")}</span><button onClick={endRun} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">End & save run</button></>)
+                        : <button onClick={beginRun} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">Start session</button>}
+                      <span className="text-xs text-muted-foreground">Rewards are based on real play time, tracked by the server (min 30s, max 1h per run).</span>
                     </div>
                   </>
                 ) : game.id === "eaglercraft" ? (
                   <div className="mt-5 rounded-2xl border border-dashed border-border p-8 text-center">
                     <Zap className="mx-auto text-primary" />
-                    <p className="mt-3 text-sm text-muted-foreground">Eaglercraft is a full voxel sandbox hosted on its own site. Launch the official web build in a new tab, then come back and log your session.</p>
+                    <p className="mt-3 text-sm text-muted-foreground">Eaglercraft is a full voxel sandbox hosted on its own site. Launch the official web build in a new tab, start a session here while you play.</p>
                     <a href="https://eaglercraft.com/" target="_blank" rel="noreferrer noopener" className="mt-4 inline-block rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground">Open Eaglercraft <ExternalLink className="ml-1 inline" size={13} /></a>
-                    <div className="mt-4 flex items-center justify-center gap-2">
-                      <input value={runScore} onChange={(e) => setRunScore(e.target.value.replace(/[^0-9]/g, ""))} placeholder="minutes played" className="w-40 rounded-xl border border-border bg-background p-2.5 text-sm outline-none" />
-                      <button onClick={() => logRun(false)} className="rounded-xl border border-border bg-card px-4 py-2.5 text-sm">Log session</button>
+                    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary/50 p-4">
+                      {runId ? (<><span className="font-mono text-lg tabular-nums">{String(Math.floor(Math.floor((nowTick - runStart) / 1000) / 60)).padStart(2, "0")}:{String(Math.floor((nowTick - runStart) / 1000) % 60).padStart(2, "0")}</span><button onClick={endRun} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">End & save run</button></>)
+                        : <button onClick={beginRun} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">Start session</button>}
+                      <span className="text-xs text-muted-foreground">Rewards are based on real play time, tracked by the server (min 30s, max 1h per run).</span>
                     </div>
                   </div>
                 ) : (
                   <div className="mt-5 rounded-2xl bg-secondary/50 p-8 text-center">
-                    <p className="text-sm text-muted-foreground">This exclusive is unlocked. Log a quick session below.</p>
-                    <div className="mt-4 flex items-center justify-center gap-2">
-                      <input value={runScore} onChange={(e) => setRunScore(e.target.value.replace(/[^0-9]/g, ""))} placeholder="score" className="w-40 rounded-xl border border-border bg-background p-2.5 text-sm outline-none" />
-                      <button onClick={() => logRun(true)} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">Save run</button>
+                    <p className="text-sm text-muted-foreground">This exclusive is unlocked. Start a session below while you play.</p>
+                    <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl bg-secondary/50 p-4">
+                      {runId ? (<><span className="font-mono text-lg tabular-nums">{String(Math.floor(Math.floor((nowTick - runStart) / 1000) / 60)).padStart(2, "0")}:{String(Math.floor((nowTick - runStart) / 1000) % 60).padStart(2, "0")}</span><button onClick={endRun} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">End & save run</button></>)
+                        : <button onClick={beginRun} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground">Start session</button>}
+                      <span className="text-xs text-muted-foreground">Rewards are based on real play time, tracked by the server (min 30s, max 1h per run).</span>
                     </div>
                   </div>
                 )}

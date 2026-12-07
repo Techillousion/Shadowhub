@@ -13,6 +13,7 @@ import type { default as _CreateRoomEp } from '../src/api/createRoom';
 import type { default as _DeleteCodeShareEp } from '../src/api/deleteCodeShare';
 import type { default as _DeleteGameEp } from '../src/api/deleteGame';
 import type { default as _DeleteSongEp } from '../src/api/deleteSong';
+import type { default as _FinishRunEp } from '../src/api/finishRun';
 import type { default as _GetGameEp } from '../src/api/getGame';
 import type { default as _JoinRoomEp } from '../src/api/joinRoom';
 import type { default as _LeaveRoomEp } from '../src/api/leaveRoom';
@@ -22,9 +23,9 @@ import type { default as _ListGamesEp } from '../src/api/listGames';
 import type { default as _ListRoomsEp } from '../src/api/listRooms';
 import type { default as _ListSongsEp } from '../src/api/listSongs';
 import type { default as _PurchaseEp } from '../src/api/purchase';
-import type { default as _RecordRunEp } from '../src/api/recordRun';
 import type { default as _SaveProfileEp } from '../src/api/saveProfile';
 import type { default as _SendChatMessageEp } from '../src/api/sendChatMessage';
+import type { default as _StartRunEp } from '../src/api/startRun';
 
 type _AddSongCfg = typeof _AddSongEp;
 export type AddSongInputType = NonNullable<_AddSongCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AddSongCfg['execute']>[0]['input'];
@@ -81,6 +82,11 @@ export type DeleteSongInputType = NonNullable<_DeleteSongCfg['inputSchema']> ext
 export type DeleteSongOutputType = Awaited<ReturnType<_DeleteSongCfg['execute']>>;
 export const deleteSong = createCaller<DeleteSongInputType, DeleteSongOutputType>('deleteSong');
 
+type _FinishRunCfg = typeof _FinishRunEp;
+export type FinishRunInputType = NonNullable<_FinishRunCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_FinishRunCfg['execute']>[0]['input'];
+export type FinishRunOutputType = Awaited<ReturnType<_FinishRunCfg['execute']>>;
+export const finishRun = createCaller<FinishRunInputType, FinishRunOutputType>('finishRun');
+
 type _GetGameCfg = typeof _GetGameEp;
 export type GetGameInputType = NonNullable<_GetGameCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetGameCfg['execute']>[0]['input'];
 export type GetGameOutputType = Awaited<ReturnType<_GetGameCfg['execute']>>;
@@ -126,11 +132,6 @@ export type PurchaseInputType = NonNullable<_PurchaseCfg['inputSchema']> extends
 export type PurchaseOutputType = Awaited<ReturnType<_PurchaseCfg['execute']>>;
 export const purchase = createCaller<PurchaseInputType, PurchaseOutputType>('purchase');
 
-type _RecordRunCfg = typeof _RecordRunEp;
-export type RecordRunInputType = NonNullable<_RecordRunCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_RecordRunCfg['execute']>[0]['input'];
-export type RecordRunOutputType = Awaited<ReturnType<_RecordRunCfg['execute']>>;
-export const recordRun = createCaller<RecordRunInputType, RecordRunOutputType>('recordRun');
-
 type _SaveProfileCfg = typeof _SaveProfileEp;
 export type SaveProfileInputType = NonNullable<_SaveProfileCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveProfileCfg['execute']>[0]['input'];
 export type SaveProfileOutputType = Awaited<ReturnType<_SaveProfileCfg['execute']>>;
@@ -140,6 +141,11 @@ type _SendChatMessageCfg = typeof _SendChatMessageEp;
 export type SendChatMessageInputType = NonNullable<_SendChatMessageCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendChatMessageCfg['execute']>[0]['input'];
 export type SendChatMessageOutputType = Awaited<ReturnType<_SendChatMessageCfg['execute']>>;
 export const sendChatMessage = createCaller<SendChatMessageInputType, SendChatMessageOutputType>('sendChatMessage');
+
+type _StartRunCfg = typeof _StartRunEp;
+export type StartRunInputType = NonNullable<_StartRunCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_StartRunCfg['execute']>[0]['input'];
+export type StartRunOutputType = Awaited<ReturnType<_StartRunCfg['execute']>>;
+export const startRun = createCaller<StartRunInputType, StartRunOutputType>('startRun');
 
 
 export const api = {
@@ -154,6 +160,7 @@ export const api = {
   deleteCodeShare,
   deleteGame,
   deleteSong,
+  finishRun,
   getGame,
   joinRoom,
   leaveRoom,
@@ -163,7 +170,7 @@ export const api = {
   listRooms,
   listSongs,
   purchase,
-  recordRun,
   saveProfile,
   sendChatMessage,
+  startRun,
 };
