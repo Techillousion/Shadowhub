@@ -1167,6 +1167,124 @@
           }
         }
       ]
+    },
+    {
+      "id": "t9buBdMahB4",
+      "sdkName": "voiceParticipants",
+      "name": "Voice Participants",
+      "primaryFieldId": "fhjgP6uU4c2",
+      "fields": [
+        {
+          "id": "fhjgP6uU4c2",
+          "sdkName": "email",
+          "definition": {
+            "name": "Email",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f4r5ig5yWoW",
+          "sdkName": "roomId",
+          "definition": {
+            "name": "Room Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fdk3n5uUeK5",
+          "sdkName": "name",
+          "definition": {
+            "name": "Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f73tX7LuZvN",
+          "sdkName": "avatar",
+          "definition": {
+            "name": "Avatar",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftutjjqNcED",
+          "sdkName": "lastSeen",
+          "definition": {
+            "name": "Last Seen",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fgzxNWBCWGW",
+          "sdkName": "muted",
+          "definition": {
+            "name": "Muted",
+            "type": "checkbox",
+            "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tozaToGYnVC",
+      "sdkName": "voiceSignals",
+      "name": "Voice Signals",
+      "primaryFieldId": "fedockjjYK9",
+      "fields": [
+        {
+          "id": "fedockjjYK9",
+          "sdkName": "kind",
+          "definition": {
+            "name": "Kind",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f1yepZYMYBj",
+          "sdkName": "roomId",
+          "definition": {
+            "name": "Room Id",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fg3A3bd3FKZ",
+          "sdkName": "fromEmail",
+          "definition": {
+            "name": "From Email",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2uut292hcy",
+          "sdkName": "toEmail",
+          "definition": {
+            "name": "To Email",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbm4Kqfqd1e",
+          "sdkName": "payload",
+          "definition": {
+            "name": "Payload",
+            "type": "long_text",
+            "template": {}
+          }
+        }
+      ]
     }
   ]
 }

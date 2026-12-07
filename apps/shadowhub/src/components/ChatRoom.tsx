@@ -4,6 +4,7 @@ import { listChatMessages, sendChatMessage, ListChatMessagesOutputType } from "z
 import { Loader2 } from "lucide-react";
 import { Composer } from "./chat/Composer";
 import { RoomRail, Room } from "./chat/RoomRail";
+import { VoicePanel } from "./chat/VoicePanel";
 
 type M = ListChatMessagesOutputType["messages"][0];
 
@@ -48,6 +49,7 @@ export function ChatRoom({ myEmail, notify }: { myEmail: string; notify: (s: str
           </div>
           {room && <button onClick={() => { navigator.clipboard.writeText(room.joinCode); notify("Room code copied."); }} className="ml-auto rounded-lg border border-border px-3 py-1.5 font-mono text-xs hover:bg-secondary">Copy code</button>}
         </div>
+        <VoicePanel key={roomId} roomId={roomId} myEmail={myEmail} notify={notify} />
         <div className="flex-1 space-y-1 overflow-y-auto p-4">
           {loading && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={14} className="animate-spin" /> Loading…</div>}
           {!loading && msgs.length === 0 && <div className="pt-12 text-center text-sm text-muted-foreground">No messages yet — say something!</div>}

@@ -425,6 +425,49 @@ export type CommunityGamesRecordInput = {
   plays: string | number | null;
 };
 
+/** A record in the "Voice Participants" table, as it is read back. */
+export type VoiceParticipantsRecordType = {
+  id: string;
+  /** Primary field. "Email" */
+  email?: string;
+  roomId?: string;
+  name?: string;
+  avatar?: string;
+  /** "Last Seen". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  lastSeen?: number;
+  muted?: boolean;
+};
+
+/** What you may write when creating or updating a record in the "Voice Participants" table. */
+export type VoiceParticipantsRecordInput = {
+  email: string | null;
+  roomId: string | null;
+  name: string | null;
+  avatar: string | null;
+  lastSeen: string | number | null;
+  muted: string | boolean | null;
+};
+
+/** A record in the "Voice Signals" table, as it is read back. */
+export type VoiceSignalsRecordType = {
+  id: string;
+  /** Primary field. "Kind" */
+  kind?: string;
+  roomId?: string;
+  fromEmail?: string;
+  toEmail?: string;
+  payload?: string;
+};
+
+/** What you may write when creating or updating a record in the "Voice Signals" table. */
+export type VoiceSignalsRecordInput = {
+  kind: string | null;
+  roomId: string | null;
+  fromEmail: string | null;
+  toEmail: string | null;
+  payload: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -446,6 +489,8 @@ export const zite = {
   chatRooms: createTableClient<ChatRoomsRecordType, ChatRoomsRecordInput>('ChatRooms'), // "Chat Rooms"
   customSongs: createTableClient<CustomSongsRecordType, CustomSongsRecordInput>('CustomSongs'), // "Custom Songs"
   communityGames: createTableClient<CommunityGamesRecordType, CommunityGamesRecordInput>('CommunityGames'), // "Community Games"
+  voiceParticipants: createTableClient<VoiceParticipantsRecordType, VoiceParticipantsRecordInput>('VoiceParticipants'), // "Voice Participants"
+  voiceSignals: createTableClient<VoiceSignalsRecordType, VoiceSignalsRecordInput>('VoiceSignals'), // "Voice Signals"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

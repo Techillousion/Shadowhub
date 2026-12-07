@@ -26,6 +26,9 @@ import type { default as _PurchaseEp } from '../src/api/purchase';
 import type { default as _SaveProfileEp } from '../src/api/saveProfile';
 import type { default as _SendChatMessageEp } from '../src/api/sendChatMessage';
 import type { default as _StartRunEp } from '../src/api/startRun';
+import type { default as _VoiceLeaveEp } from '../src/api/voiceLeave';
+import type { default as _VoicePollEp } from '../src/api/voicePoll';
+import type { default as _VoiceSignalEp } from '../src/api/voiceSignal';
 
 type _AddSongCfg = typeof _AddSongEp;
 export type AddSongInputType = NonNullable<_AddSongCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AddSongCfg['execute']>[0]['input'];
@@ -147,6 +150,21 @@ export type StartRunInputType = NonNullable<_StartRunCfg['inputSchema']> extends
 export type StartRunOutputType = Awaited<ReturnType<_StartRunCfg['execute']>>;
 export const startRun = createCaller<StartRunInputType, StartRunOutputType>('startRun');
 
+type _VoiceLeaveCfg = typeof _VoiceLeaveEp;
+export type VoiceLeaveInputType = NonNullable<_VoiceLeaveCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_VoiceLeaveCfg['execute']>[0]['input'];
+export type VoiceLeaveOutputType = Awaited<ReturnType<_VoiceLeaveCfg['execute']>>;
+export const voiceLeave = createCaller<VoiceLeaveInputType, VoiceLeaveOutputType>('voiceLeave');
+
+type _VoicePollCfg = typeof _VoicePollEp;
+export type VoicePollInputType = NonNullable<_VoicePollCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_VoicePollCfg['execute']>[0]['input'];
+export type VoicePollOutputType = Awaited<ReturnType<_VoicePollCfg['execute']>>;
+export const voicePoll = createCaller<VoicePollInputType, VoicePollOutputType>('voicePoll');
+
+type _VoiceSignalCfg = typeof _VoiceSignalEp;
+export type VoiceSignalInputType = NonNullable<_VoiceSignalCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_VoiceSignalCfg['execute']>[0]['input'];
+export type VoiceSignalOutputType = Awaited<ReturnType<_VoiceSignalCfg['execute']>>;
+export const voiceSignal = createCaller<VoiceSignalInputType, VoiceSignalOutputType>('voiceSignal');
+
 
 export const api = {
   addSong,
@@ -173,4 +191,7 @@ export const api = {
   saveProfile,
   sendChatMessage,
   startRun,
+  voiceLeave,
+  voicePoll,
+  voiceSignal,
 };
