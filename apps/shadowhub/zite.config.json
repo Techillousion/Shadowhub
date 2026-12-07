@@ -8,5 +8,8 @@
       "googleSignIn": true,
       "sso": false
     }
+  },
+  "pwaSettings": {
+    "enabled": true
   }
 }
