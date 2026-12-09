@@ -11,5 +11,10 @@
   },
   "pwaSettings": {
     "enabled": true
+  },
+  "envVars": {
+    "ZITE_ADMIN_PASSWORD": {
+      "description": "Password that unlocks the Shadowhub admin terminal"
+    }
   }
 }
