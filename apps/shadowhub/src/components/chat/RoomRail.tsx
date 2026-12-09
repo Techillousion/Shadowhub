@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { listRooms, createRoom, joinRoom, leaveRoom, ListRoomsOutputType } from "zitejs/api";
+import { listRooms, createRoom, joinRoom, leaveRoom, adminListRooms, ListRoomsOutputType, AdminListRoomsOutputType } from "zitejs/api";
+import { ShieldAlert } from "lucide-react";
 import { LogOut, Plus, X } from "lucide-react";
 
 export type Room = ListRoomsOutputType["rooms"][0];
@@ -43,10 +44,26 @@ function RoomDialog({ onClose, onDone, notify }: { onClose: () => void; onDone: 
   const [name, setName] = useState(""), [icon, setIcon] = useState("💬"), [code, setCode] = useState(""), [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<string>) => { setBusy(true); try { onDone(await fn()); } catch (e: any) { notify(e?.message || "Something went wrong."); } finally { setBusy(false); } };
   const inp = "w-full rounded-xl border border-border bg-background p-3 text-sm outline-none";
+  const [all, setAll] = useState<AdminListRoomsOutputType["rooms"] | null>(null);
+  useEffect(() => { adminListRooms({}).then((r) => setAll(r.rooms)).catch(() => setAll(null)); }, []);
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/60 p-4 backdrop-blur-sm" onClick={onClose}>
       <motion.div initial={{ opacity: 0, scale: 0.92, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} onClick={(e) => e.stopPropagation()} className="w-full max-w-md rounded-2xl border border-border bg-card p-6">
         <div className="flex items-center justify-between"><h3 className="font-display text-lg font-semibold">Rooms</h3><button onClick={onClose}><X size={16} /></button></div>
+        {all && (
+          <div className="mt-4">
+            <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-primary"><ShieldAlert size={13} /> All chats (admin)</div>
+            <div className="mt-2 max-h-52 space-y-1 overflow-y-auto">
+              {all.length === 0 && <p className="text-xs text-muted-foreground">No rooms exist yet.</p>}
+              {all.map((r) => (
+                <button key={r.id} disabled={busy} onClick={() => run(async () => { const j = await joinRoom({ code: r.joinCode }); return j.id; })} className="flex w-full items-center gap-2 rounded-lg border border-border px-3 py-2 text-left text-sm hover:bg-secondary">
+                  <span>{r.icon}</span><span className="flex-1 truncate">{r.name}</span><span className="text-xs text-muted-foreground">{r.memberCount} · {r.joined ? "joined" : "open"}</span>
+                </button>
+              ))}
+            </div>
+            <div className="my-5 h-px bg-border" />
+          </div>
+        )}
         <div className="mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Join with a code</div>
         <div className="mt-2 flex gap-2">
           <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} maxLength={6} placeholder="ABC123" className={inp + " font-mono tracking-[.3em]"} />

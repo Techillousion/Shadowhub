@@ -20,9 +20,9 @@ export default createEndpoint({
     const record: Record<string, unknown> = { updatedDate: new Date() };
     if (input.bio !== undefined) record.bio = input.bio.slice(0, 500);
     if (input.banner !== undefined) record.banner = input.banner.slice(0, 40);
-    if (input.displayName !== undefined) { record.displayName = input.displayName; record.fullName = input.displayName; }
+    if (input.displayName !== undefined) record.displayName = input.displayName;
     if (input.tagline !== undefined) record.tagline = input.tagline;
-    if (input.avatar !== undefined) record.avatar = input.avatar;
+    if (input.avatar !== undefined) record.avatar = input.avatar.slice(0, 500);
     if (input.equippedJson !== undefined) record.equippedJson = input.equippedJson;
     await zite.users.update({ id: profile.id, record: record as never });
     return { success: true };

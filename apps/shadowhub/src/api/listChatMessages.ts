@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
+import { isAdmin } from '../lib/admin';
 
 export default createEndpoint({
   description: 'Lists the latest messages in Global or a room you belong to',
@@ -13,7 +14,7 @@ export default createEndpoint({
     })),
   }),
   execute: async ({ input, context }) => {
-    if (input.roomId !== 'global') {
+    if (input.roomId !== 'global' && !isAdmin(context.user.email)) {
       const room = await zite.chatRooms.findOne({ id: input.roomId });
       const members: string[] = JSON.parse(room?.memberEmails || '[]');
       if (!members.includes(context.user.email.toLowerCase())) throw new Error('You are not in this room');

@@ -1,3 +1,4 @@
+import { AvatarView } from "../AvatarView";
 import { motion, AnimatePresence } from "framer-motion";
 import { Headphones, Loader2, Mic, MicOff, PhoneOff } from "lucide-react";
 import { useVoiceChat } from "../../hooks/useVoiceChat";
@@ -30,7 +31,7 @@ export function VoicePanel({ roomId, myEmail, notify }: { roomId: string; myEmai
             {v.people.map((p) => (
               <div key={p.email} className="flex w-16 flex-col items-center gap-1">
                 <div className={"relative grid h-11 w-11 place-items-center rounded-full border-2 bg-background text-xl transition " + (v.speaking[p.email] ? "border-emerald-400 shadow-[0_0_12px_hsl(150_80%_50%/.6)]" : "border-border")}>
-                  {p.avatar}
+                  <span className="h-full w-full overflow-hidden rounded-full grid place-items-center"><AvatarView value={p.avatar} /></span>
                   {p.muted && <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full bg-destructive"><MicOff size={10} /></span>}
                 </div>
                 <span className="w-full truncate text-center text-[11px] text-muted-foreground">{p.email === myEmail.toLowerCase() ? "You" : p.name}</span>

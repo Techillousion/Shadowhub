@@ -61,6 +61,9 @@ export function LoadingScreen({ label }: { label?: string }) {
             <span className="tabular-nums text-primary">{Math.round(pct)}%</span>
           </div>
         </div>
+        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="mt-10 font-mono text-[10px] uppercase tracking-[.35em] text-muted-foreground">
+          Made by <span className="text-primary">Techillousion</span> &amp; <span className="text-accent">Verne</span>
+        </motion.p>
       </div>
     </motion.div>
   );

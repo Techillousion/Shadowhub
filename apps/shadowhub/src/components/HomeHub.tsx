@@ -1,3 +1,4 @@
+import { AvatarView } from "./AvatarView";
 import { motion } from "framer-motion";
 import { MessageSquare, MessagesSquare, Archive, Wrench, Sparkles, Gamepad2, Flame, Target, Trophy } from "lucide-react";
 
@@ -25,7 +26,7 @@ export function HomeHub({ name, avatar, level, levelProg, stats, go }: {
         <motion.div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-primary/30 blur-3xl" animate={{ scale: [1, 1.15, 1], opacity: [0.5, 0.8, 0.5] }} transition={{ duration: 8, repeat: Infinity }} />
         <motion.div aria-hidden className="pointer-events-none absolute -bottom-24 left-10 h-60 w-60 rounded-full bg-accent/20 blur-3xl" animate={{ x: [0, 40, 0] }} transition={{ duration: 10, repeat: Infinity }} />
         <div className="relative flex flex-wrap items-center gap-5">
-          <motion.button onClick={() => go("profile")} title="Profile & account" whileHover={{ rotate: 8, scale: 1.05 }} whileTap={{ scale: 0.95 }} className="grid h-20 w-20 place-items-center rounded-2xl border border-primary/30 bg-background text-4xl pulse-glow">{avatar}</motion.button>
+          <motion.button onClick={() => go("profile")} title="Profile & account" whileHover={{ rotate: 8, scale: 1.05 }} whileTap={{ scale: 0.95 }} className="grid h-20 w-20 place-items-center rounded-2xl border border-primary/30 bg-background overflow-hidden text-4xl pulse-glow"><AvatarView value={avatar} /></motion.button>
           <div className="min-w-0 flex-1">
             <div className="font-mono text-xs uppercase tracking-[.3em] text-primary/80">{greet}</div>
             <h2 className="mt-1 font-display text-3xl font-bold glow-text md:text-4xl">{name}</h2>

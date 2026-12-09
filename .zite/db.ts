@@ -128,6 +128,9 @@ export type UsersRecordType = {
   aiAgents?: string | string[];
   bio?: string;
   banner?: string;
+  /** "Last Active". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  lastActive?: number;
+  realName?: string;
 };
 
 /** What you may write when creating or updating a record in the "Users" table. */
@@ -160,6 +163,8 @@ export type UsersRecordInput = {
   aiAgents: string | string[] | null;
   bio: string | null;
   banner: string | null;
+  lastActive: string | number | null;
+  realName: string | null;
 };
 
 /** A record in the "GameProgress" table, as it is read back. */
@@ -468,6 +473,28 @@ export type VoiceSignalsRecordInput = {
   payload: string | null;
 };
 
+/** A record in the "Broadcasts" table, as it is read back. */
+export type BroadcastsRecordType = {
+  id: string;
+  /** Primary field. "Kind" */
+  kind?: string;
+  message?: string;
+  /** "Sent At". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  sentAt?: number;
+  sentBy?: string;
+  /** "Duration Seconds". 1 decimal places, format: local (e.g. 1,000,000.50) */
+  durationSeconds?: number;
+};
+
+/** What you may write when creating or updating a record in the "Broadcasts" table. */
+export type BroadcastsRecordInput = {
+  kind: string | null;
+  message: string | null;
+  sentAt: string | number | null;
+  sentBy: string | null;
+  durationSeconds: string | number | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -491,6 +518,7 @@ export const zite = {
   communityGames: createTableClient<CommunityGamesRecordType, CommunityGamesRecordInput>('CommunityGames'), // "Community Games"
   voiceParticipants: createTableClient<VoiceParticipantsRecordType, VoiceParticipantsRecordInput>('VoiceParticipants'), // "Voice Participants"
   voiceSignals: createTableClient<VoiceSignalsRecordType, VoiceSignalsRecordInput>('VoiceSignals'), // "Voice Signals"
+  broadcasts: createTableClient<BroadcastsRecordType, BroadcastsRecordInput>('Broadcasts'), // "Broadcasts"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

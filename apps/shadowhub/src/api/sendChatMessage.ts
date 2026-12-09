@@ -1,9 +1,8 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
+import { isAdmin, isProtected } from '../lib/admin';
 
-const PROTECTED = ['verne0411ia'];
-const isProtected = (email: string) => PROTECTED.includes(email.toLowerCase().split('@')[0]) || PROTECTED.includes(email.toLowerCase());
 const HELP = 'Operator commands: /ban <name or email> · /unban <email> · /kick <name or email> · /bans · /help';
 
 export default createEndpoint({
@@ -23,10 +22,10 @@ export default createEndpoint({
     if (input.roomId !== 'global') {
       const room = await zite.chatRooms.findOne({ id: input.roomId });
       const members: string[] = JSON.parse(room?.memberEmails || '[]');
-      if (!room || !members.includes(email)) throw new Error('You are not in this room');
+      if (!room || (!members.includes(email) && !isAdmin(email))) throw new Error('You are not in this room');
 
       if (text.startsWith('/') && !voice) {
-        if ((room.ownerEmail || '').toLowerCase() !== email) throw new Error('Only the room host can use / commands');
+        if ((room.ownerEmail || '').toLowerCase() !== email && !isAdmin(email)) throw new Error('Only the room host can use / commands');
         const [cmd, ...rest] = text.slice(1).split(/\s+/);
         const arg = rest.join(' ').trim().toLowerCase();
         const bans: string[] = JSON.parse(room.bannedEmails || '[]');
@@ -63,6 +62,7 @@ export default createEndpoint({
     }
 
     const profile = await zite.users.findOne({ filters: { email: context.user.email } });
+    if (profile?.disabled) throw new Error('Your account is banned');
     const rec = await zite.chatRoomMessages.create({
       record: {
         channel: input.roomId, message: text, authorEmail: email, isSpoiler: input.isSpoiler, voiceUrl: voice || null,

@@ -1,6 +1,8 @@
+import { AvatarView } from "./AvatarView";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { saveProfile } from "zitejs/api";
+import { useUpload } from "zitejs/upload";
 import { logout } from "zitejs/auth";
 import { User, Palette, Shield, LogOut, Trophy, Check, Loader2, BarChart3, Clock, Gamepad2, Flame } from "lucide-react";
 import { ProfileStats } from "./ProfileStats";
@@ -12,6 +14,18 @@ export const ACCENTS: { id: string; name: string; hsl: string }[] = [
   { id: "accent-lime", name: "Lime", hsl: "155 75% 43%" },
 ];
 export const BANNERS = ["from-primary/50 to-accent/30", "from-destructive/50 to-primary/30", "from-accent/50 to-secondary", "from-secondary to-primary/50", "from-primary to-background"];
+export const THEMES = [
+  { id: "shadow", name: "Shadow", sw: "linear-gradient(135deg,#8b5cff,#19d3ff)" },
+  { id: "emo", name: "Emo", sw: "linear-gradient(135deg,#0a0a0a,#c0143c)" },
+  { id: "japan", name: "Japan", sw: "linear-gradient(135deg,#e8455a,#f7b6d2)" },
+  { id: "shakira", name: "Shakira", sw: "linear-gradient(135deg,#f5b52a,#ef5a2b)" },
+  { id: "matrix", name: "Matrix", sw: "linear-gradient(135deg,#031a08,#00ff55)" },
+  { id: "synthwave", name: "Synthwave", sw: "linear-gradient(135deg,#ff3dc4,#22e6ff)" },
+];
+export function applyTheme(id?: string) {
+  const t = THEMES.find((x) => x.id === id) ? id! : "shadow";
+  if (t === "shadow") document.documentElement.removeAttribute("data-theme"); else document.documentElement.setAttribute("data-theme", t);
+}
 export function applyAccent(id?: string) {
   const a = ACCENTS.find((x) => x.id === id) || ACCENTS[0];
   document.documentElement.style.setProperty("--primary", a.hsl);
@@ -29,12 +43,19 @@ export function ProfilePage({ profile, email, level, levelProg, runs, progress, 
   const [avatar, setAvatar] = useState(profile?.avatar || "🌑");
   const [banner, setBanner] = useState(profile?.banner || BANNERS[0]);
   const [accent, setAccent] = useState(equipped.accent || "accent-violet");
+  const [theme, setTheme] = useState<string>(equipped.theme || "shadow");
   const [saving, setSaving] = useState(false);
+  const { upload, isUploading } = useUpload();
+  const pickImage = async (f?: File) => {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) return notify("Pick an image file (PNG, JPG, GIF, WebP).");
+    try { const { url } = await upload(f); setAvatar(url); notify("Image ready — hit Save changes."); } catch (e) { console.error(e); notify("Upload failed."); }
+  };
 
   const save = async () => {
     if (!name.trim()) return notify("Display name can't be empty.");
     setSaving(true);
-    try { await saveProfile({ displayName: name.trim().slice(0, 30), tagline: tagline.slice(0, 80), bio, avatar, banner, equippedJson: JSON.stringify({ ...equipped, accent }) }); await onSaved(); notify("Profile saved."); }
+    try { await saveProfile({ displayName: name.trim().slice(0, 30), tagline: tagline.slice(0, 80), bio, avatar, banner, equippedJson: JSON.stringify({ ...equipped, accent, theme }) }); await onSaved(); notify("Profile saved."); }
     catch (e) { console.error(e); notify("Could not save profile."); } finally { setSaving(false); }
   };
   const inp = "mt-1 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-primary";
@@ -45,7 +66,7 @@ export function ProfilePage({ profile, email, level, levelProg, runs, progress, 
       <div className="overflow-hidden rounded-3xl border border-border bg-card">
         <div className={"h-32 bg-gradient-to-br " + banner} />
         <div className="-mt-12 flex flex-wrap items-end gap-4 px-6 pb-5">
-          <motion.div whileHover={{ scale: 1.05, rotate: -4 }} className="grid h-24 w-24 place-items-center rounded-full border-4 border-card bg-background text-5xl pulse-glow">{avatar}</motion.div>
+          <motion.div whileHover={{ scale: 1.05, rotate: -4 }} className="grid h-24 w-24 place-items-center rounded-full border-4 border-card bg-background overflow-hidden text-5xl pulse-glow"><AvatarView value={avatar} /></motion.div>
           <div className="min-w-0 flex-1"><h2 className="font-display text-2xl font-bold">{name || "Pilot"}</h2><p className="text-sm text-muted-foreground">{tagline}</p>{profile?.bio && <p className="mt-1 max-w-xl text-xs text-muted-foreground/80 line-clamp-2">{profile.bio}</p>}</div>
           <div className="w-44 text-xs text-muted-foreground"><div className="flex justify-between"><span>Level {level}</span><span>{level + 1}</span></div><div className="mt-1 h-2 overflow-hidden rounded-full bg-background"><motion.div className="h-full bg-primary" initial={{ width: 0 }} animate={{ width: `${levelProg * 100}%` }} /></div></div>
         </div>
@@ -67,7 +88,12 @@ export function ProfilePage({ profile, email, level, levelProg, runs, progress, 
           </div>
           <label className="mt-4 block text-xs text-muted-foreground">Bio<textarea value={bio} maxLength={500} rows={3} onChange={(e) => setBio(e.target.value)} placeholder="Tell people about yourself…" className={inp} /></label>
           <div className="mt-4 text-xs text-muted-foreground">Avatar</div>
-          <div className="mt-2 flex flex-wrap gap-2">{AVATARS.map((a) => <motion.button whileTap={{ scale: 0.9 }} key={a} onClick={() => setAvatar(a)} className={"grid h-11 w-11 place-items-center rounded-xl border text-xl " + (avatar === a ? "border-primary bg-primary/15" : "border-border bg-background hover:bg-secondary")}>{a}</motion.button>)}</div>
+          <div className="mt-2 flex flex-wrap gap-2">{AVATARS.map((a) => <motion.button whileTap={{ scale: 0.9 }} key={a} onClick={() => setAvatar(a)} className={"grid h-11 w-11 place-items-center rounded-xl border text-xl " + (avatar === a ? "border-primary bg-primary/15" : "border-border bg-background hover:bg-secondary")}>{a}</motion.button>)}
+            <label className={"grid h-11 cursor-pointer place-items-center rounded-xl border border-dashed px-3 text-xs " + (avatar.startsWith("http") ? "border-primary bg-primary/15" : "border-border hover:bg-secondary")}>
+              {isUploading ? "Uploading…" : "📷 Upload image"}
+              <input type="file" accept="image/*" className="hidden" onChange={(e) => pickImage(e.target.files?.[0])} />
+            </label>
+          </div>
         </div>
       )}
 
@@ -75,6 +101,13 @@ export function ProfilePage({ profile, email, level, levelProg, runs, progress, 
 
       {tab === "look" && (
         <div className="space-y-5 rounded-2xl border border-border bg-card p-6">
+          <div><div className="text-xs text-muted-foreground">Theme</div>
+            <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">{THEMES.map((t) => (
+              <button key={t.id} onClick={() => { setTheme(t.id); applyTheme(t.id); }} className={"flex items-center gap-3 rounded-xl border p-2.5 text-left text-sm transition " + (theme === t.id ? "border-primary bg-primary/10" : "border-border hover:bg-secondary")}>
+                <span className="h-8 w-8 shrink-0 rounded-lg" style={{ background: t.sw }} />{t.name}{theme === t.id && <Check size={14} className="ml-auto text-primary" />}
+              </button>
+            ))}</div>
+          </div>
           <div><div className="text-xs text-muted-foreground">Banner</div>
             <div className="mt-2 grid grid-cols-5 gap-2">{BANNERS.map((b) => <button key={b} onClick={() => setBanner(b)} className={"relative h-14 rounded-xl bg-gradient-to-br " + b + (banner === b ? " ring-2 ring-primary" : "")}>{banner === b && <Check size={16} className="absolute right-1.5 top-1.5" />}</button>)}</div>
           </div>
@@ -91,6 +124,7 @@ export function ProfilePage({ profile, email, level, levelProg, runs, progress, 
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="rounded-2xl border border-border bg-card p-6">
             <h3 className="font-display font-semibold">Account</h3>
+            <div className="mt-3 text-xs text-muted-foreground">Real name</div><div className="text-sm">{profile?.realName || "—"}</div>
             <div className="mt-3 text-xs text-muted-foreground">Signed in as</div><div className="break-all text-sm">{email}</div>
             <div className="mt-3 text-xs text-muted-foreground">Member since</div><div className="text-sm">{profile?.createdDate ? new Date(profile.createdDate).toLocaleDateString() : "—"}</div>
             <p className="mt-4 text-xs text-muted-foreground">Your progress is tied to this email. Sign in with the same email on any device.</p>

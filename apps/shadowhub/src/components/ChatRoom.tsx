@@ -1,14 +1,15 @@
+import { AvatarView } from "./AvatarView";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { listChatMessages, sendChatMessage, ListChatMessagesOutputType } from "zitejs/api";
-import { Loader2 } from "lucide-react";
+import { listChatMessages, sendChatMessage, deleteChatMessage, ListChatMessagesOutputType } from "zitejs/api";
+import { Loader2, Trash2 } from "lucide-react";
 import { Composer } from "./chat/Composer";
 import { RoomRail, Room } from "./chat/RoomRail";
 import { VoicePanel } from "./chat/VoicePanel";
 
 type M = ListChatMessagesOutputType["messages"][0];
 
-export function ChatRoom({ myEmail, notify }: { myEmail: string; notify: (s: string) => void }) {
+export function ChatRoom({ myEmail, notify, isAdmin = false }: { myEmail: string; notify: (s: string) => void; isAdmin?: boolean }) {
   const [room, setRoom] = useState<Room | null>(null);
   const roomId = room?.id || "global";
   const [msgs, setMsgs] = useState<M[]>([]);
@@ -37,6 +38,11 @@ export function ChatRoom({ myEmail, notify }: { myEmail: string; notify: (s: str
     await load(roomId);
   };
 
+  const del = async (id: string) => {
+    setMsgs((m) => m.filter((x) => x.id !== id));
+    try { await deleteChatMessage({ id }); } catch (e: any) { notify(e?.message || "Could not delete."); load(roomId); }
+  };
+
   return (
     <div className="flex h-[calc(100vh-190px)] min-h-[480px] overflow-hidden rounded-2xl border border-border bg-card fadeup">
       <RoomRail current={room} onSelect={setRoom} notify={notify} />
@@ -55,8 +61,9 @@ export function ChatRoom({ myEmail, notify }: { myEmail: string; notify: (s: str
           {!loading && msgs.length === 0 && <div className="pt-12 text-center text-sm text-muted-foreground">No messages yet — say something!</div>}
           <AnimatePresence initial={false}>
             {msgs.map((m) => (
-              <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="flex gap-3 rounded-lg px-2 py-1.5 hover:bg-secondary/40">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-background text-lg">{m.authorAvatar}</div>
+              <motion.div key={m.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="group relative flex gap-3 rounded-lg px-2 py-1.5 hover:bg-secondary/40">
+                {(isAdmin || m.authorEmail === myEmail.toLowerCase()) && <button onClick={() => del(m.id)} title="Delete message" className="absolute right-2 top-1.5 hidden text-muted-foreground hover:text-destructive group-hover:block"><Trash2 size={14} /></button>}
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-border bg-background overflow-hidden text-lg"><AvatarView value={m.authorAvatar} /></div>
                 <div className="min-w-0">
                   <div className="flex items-baseline gap-2"><b className={"text-sm " + (m.authorEmail === myEmail.toLowerCase() ? "text-primary" : "")}>{m.authorName}</b><span className="text-[11px] text-muted-foreground">{m.sentAt && new Date(m.sentAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span></div>
                   {m.message && (m.isSpoiler ? <Spoiler text={m.message} /> : <p className="whitespace-pre-wrap break-words text-sm text-foreground/90">{m.message}</p>)}

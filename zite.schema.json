@@ -299,6 +299,27 @@
             "type": "single_line_text",
             "template": {}
           }
+        },
+        {
+          "id": "f95gcGzWRq8",
+          "sdkName": "lastActive",
+          "definition": {
+            "name": "Last Active",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "fkpFdBcku9e",
+          "sdkName": "realName",
+          "definition": {
+            "name": "Real Name",
+            "type": "single_line_text",
+            "template": {}
+          }
         }
       ]
     },
@@ -1282,6 +1303,65 @@
             "name": "Payload",
             "type": "long_text",
             "template": {}
+          }
+        }
+      ]
+    },
+    {
+      "id": "tp5MvfkKJnn",
+      "sdkName": "broadcasts",
+      "name": "Broadcasts",
+      "primaryFieldId": "fgjiTZFaC6E",
+      "fields": [
+        {
+          "id": "fgjiTZFaC6E",
+          "sdkName": "kind",
+          "definition": {
+            "name": "Kind",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fbY9RemspG8",
+          "sdkName": "message",
+          "definition": {
+            "name": "Message",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f494fXKVPMX",
+          "sdkName": "sentAt",
+          "definition": {
+            "name": "Sent At",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
+          }
+        },
+        {
+          "id": "foxjh5fmNMH",
+          "sdkName": "sentBy",
+          "definition": {
+            "name": "Sent By",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ffnaapPNf7R",
+          "sdkName": "durationSeconds",
+          "definition": {
+            "name": "Duration Seconds",
+            "type": "number",
+            "template": {
+              "numberFormat": "local",
+              "decimalPlaces": 1
+            }
           }
         }
       ]

@@ -3,6 +3,8 @@
 import { createCaller } from 'zitejs/caller';
 
 import type { default as _AddSongEp } from '../src/api/addSong';
+import type { default as _AdminCommandEp } from '../src/api/adminCommand';
+import type { default as _AdminListRoomsEp } from '../src/api/adminListRooms';
 import type { default as _AiChatEp } from '../src/api/aiChat';
 import type { default as _AskBotEp } from '../src/api/askBot';
 import type { default as _BootstrapEp } from '../src/api/bootstrap';
@@ -10,6 +12,7 @@ import type { default as _ClaimQuestEp } from '../src/api/claimQuest';
 import type { default as _CreateCodeShareEp } from '../src/api/createCodeShare';
 import type { default as _CreateGameEp } from '../src/api/createGame';
 import type { default as _CreateRoomEp } from '../src/api/createRoom';
+import type { default as _DeleteChatMessageEp } from '../src/api/deleteChatMessage';
 import type { default as _DeleteCodeShareEp } from '../src/api/deleteCodeShare';
 import type { default as _DeleteGameEp } from '../src/api/deleteGame';
 import type { default as _DeleteSongEp } from '../src/api/deleteSong';
@@ -22,9 +25,11 @@ import type { default as _ListCodeSharesEp } from '../src/api/listCodeShares';
 import type { default as _ListGamesEp } from '../src/api/listGames';
 import type { default as _ListRoomsEp } from '../src/api/listRooms';
 import type { default as _ListSongsEp } from '../src/api/listSongs';
+import type { default as _PollBroadcastsEp } from '../src/api/pollBroadcasts';
 import type { default as _PurchaseEp } from '../src/api/purchase';
 import type { default as _SaveProfileEp } from '../src/api/saveProfile';
 import type { default as _SendChatMessageEp } from '../src/api/sendChatMessage';
+import type { default as _SetRealNameEp } from '../src/api/setRealName';
 import type { default as _StartRunEp } from '../src/api/startRun';
 import type { default as _VoiceLeaveEp } from '../src/api/voiceLeave';
 import type { default as _VoicePollEp } from '../src/api/voicePoll';
@@ -34,6 +39,16 @@ type _AddSongCfg = typeof _AddSongEp;
 export type AddSongInputType = NonNullable<_AddSongCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AddSongCfg['execute']>[0]['input'];
 export type AddSongOutputType = Awaited<ReturnType<_AddSongCfg['execute']>>;
 export const addSong = createCaller<AddSongInputType, AddSongOutputType>('addSong');
+
+type _AdminCommandCfg = typeof _AdminCommandEp;
+export type AdminCommandInputType = NonNullable<_AdminCommandCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AdminCommandCfg['execute']>[0]['input'];
+export type AdminCommandOutputType = Awaited<ReturnType<_AdminCommandCfg['execute']>>;
+export const adminCommand = createCaller<AdminCommandInputType, AdminCommandOutputType>('adminCommand');
+
+type _AdminListRoomsCfg = typeof _AdminListRoomsEp;
+export type AdminListRoomsInputType = NonNullable<_AdminListRoomsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AdminListRoomsCfg['execute']>[0]['input'];
+export type AdminListRoomsOutputType = Awaited<ReturnType<_AdminListRoomsCfg['execute']>>;
+export const adminListRooms = createCaller<AdminListRoomsInputType, AdminListRoomsOutputType>('adminListRooms');
 
 type _AiChatCfg = typeof _AiChatEp;
 export type AiChatInputType = NonNullable<_AiChatCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_AiChatCfg['execute']>[0]['input'];
@@ -69,6 +84,11 @@ type _CreateRoomCfg = typeof _CreateRoomEp;
 export type CreateRoomInputType = NonNullable<_CreateRoomCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateRoomCfg['execute']>[0]['input'];
 export type CreateRoomOutputType = Awaited<ReturnType<_CreateRoomCfg['execute']>>;
 export const createRoom = createCaller<CreateRoomInputType, CreateRoomOutputType>('createRoom');
+
+type _DeleteChatMessageCfg = typeof _DeleteChatMessageEp;
+export type DeleteChatMessageInputType = NonNullable<_DeleteChatMessageCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_DeleteChatMessageCfg['execute']>[0]['input'];
+export type DeleteChatMessageOutputType = Awaited<ReturnType<_DeleteChatMessageCfg['execute']>>;
+export const deleteChatMessage = createCaller<DeleteChatMessageInputType, DeleteChatMessageOutputType>('deleteChatMessage');
 
 type _DeleteCodeShareCfg = typeof _DeleteCodeShareEp;
 export type DeleteCodeShareInputType = NonNullable<_DeleteCodeShareCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_DeleteCodeShareCfg['execute']>[0]['input'];
@@ -130,6 +150,11 @@ export type ListSongsInputType = NonNullable<_ListSongsCfg['inputSchema']> exten
 export type ListSongsOutputType = Awaited<ReturnType<_ListSongsCfg['execute']>>;
 export const listSongs = createCaller<ListSongsInputType, ListSongsOutputType>('listSongs');
 
+type _PollBroadcastsCfg = typeof _PollBroadcastsEp;
+export type PollBroadcastsInputType = NonNullable<_PollBroadcastsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_PollBroadcastsCfg['execute']>[0]['input'];
+export type PollBroadcastsOutputType = Awaited<ReturnType<_PollBroadcastsCfg['execute']>>;
+export const pollBroadcasts = createCaller<PollBroadcastsInputType, PollBroadcastsOutputType>('pollBroadcasts');
+
 type _PurchaseCfg = typeof _PurchaseEp;
 export type PurchaseInputType = NonNullable<_PurchaseCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_PurchaseCfg['execute']>[0]['input'];
 export type PurchaseOutputType = Awaited<ReturnType<_PurchaseCfg['execute']>>;
@@ -144,6 +169,11 @@ type _SendChatMessageCfg = typeof _SendChatMessageEp;
 export type SendChatMessageInputType = NonNullable<_SendChatMessageCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendChatMessageCfg['execute']>[0]['input'];
 export type SendChatMessageOutputType = Awaited<ReturnType<_SendChatMessageCfg['execute']>>;
 export const sendChatMessage = createCaller<SendChatMessageInputType, SendChatMessageOutputType>('sendChatMessage');
+
+type _SetRealNameCfg = typeof _SetRealNameEp;
+export type SetRealNameInputType = NonNullable<_SetRealNameCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SetRealNameCfg['execute']>[0]['input'];
+export type SetRealNameOutputType = Awaited<ReturnType<_SetRealNameCfg['execute']>>;
+export const setRealName = createCaller<SetRealNameInputType, SetRealNameOutputType>('setRealName');
 
 type _StartRunCfg = typeof _StartRunEp;
 export type StartRunInputType = NonNullable<_StartRunCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_StartRunCfg['execute']>[0]['input'];
@@ -168,6 +198,8 @@ export const voiceSignal = createCaller<VoiceSignalInputType, VoiceSignalOutputT
 
 export const api = {
   addSong,
+  adminCommand,
+  adminListRooms,
   aiChat,
   askBot,
   bootstrap,
@@ -175,6 +207,7 @@ export const api = {
   createCodeShare,
   createGame,
   createRoom,
+  deleteChatMessage,
   deleteCodeShare,
   deleteGame,
   deleteSong,
@@ -187,9 +220,11 @@ export const api = {
   listGames,
   listRooms,
   listSongs,
+  pollBroadcasts,
   purchase,
   saveProfile,
   sendChatMessage,
+  setRealName,
   startRun,
   voiceLeave,
   voicePoll,

@@ -1,3 +1,4 @@
+import { AvatarView } from "./components/AvatarView";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAuth, loginWithRedirect, logout } from "zitejs/auth";
 import { bootstrap, startRun, finishRun, saveProfile, claimQuest, purchase, aiChat } from "zitejs/api";
@@ -18,8 +19,12 @@ import { CodeVault } from "./components/CodeVault";
 import { MessageSquare, MessagesSquare, Archive, Joystick } from "lucide-react";
 import { CommunityGames } from "./components/CommunityGames";
 import { HomeHub } from "./components/HomeHub";
-import { ProfilePage, applyAccent } from "./components/ProfilePage";
+import { ProfilePage, applyAccent, applyTheme } from "./components/ProfilePage";
 import { motion } from "framer-motion";
+import { AdminTerminal } from "./components/AdminTerminal";
+import { BroadcastOverlay } from "./components/BroadcastOverlay";
+import { RealNameGate } from "./components/RealNameGate";
+import { TerminalSquare } from "lucide-react";
 
 type Game = {
   id: string; name: string; category: string; desc: string;
@@ -117,10 +122,10 @@ const AVATARS = ["🌑", "🦊", "👾", "🛸", "🐉", "⚡", "🔮", "🌸", 
 const NAV: [string, string, any][] = [
   ["home", "Home", Home], ["ai", "AI Chat", MessageSquare], ["chatroom", "Chat", MessagesSquare], ["stash", "Stash", Archive], ["games", "Games", Joystick], ["tools", "Tools", Wrench], ["learn", "Learn", Sparkles], ["library", "Library", Gamepad2], ["music", "Music", Music], ["catalog", "Catalog", BookOpen],
   ["store", "Store", ShoppingBag], ["browser", "Browser", Globe],
-  ["council", "Council", Bot], ["achievements", "Achievements", Trophy], ["profile", "Profile", User],
+  ["achievements", "Achievements", Trophy], ["profile", "Profile", User],
 ];
 
-type Page = typeof NAV[number][0] | "game";
+type Page = typeof NAV[number][0] | "game" | "admin";
 
 export default function App() {
   const { user, isLoading } = useAuth();
@@ -130,6 +135,7 @@ export default function App() {
   const [page, setPage] = useState<Page>("home");
   const [game, setGame] = useState<Game>(GAMES[0]);
   const [toast, setToast] = useState("");
+  const [isAdminUser, setIsAdminUser] = useState(false);
 
   const [query, setQuery] = useState(""), [filter, setFilter] = useState("All"), [sort, setSort] = useState("recent");
   const [name, setName] = useState(""), [tagline, setTagline] = useState(""), [avatar, setAvatar] = useState("🌑");
@@ -166,7 +172,7 @@ export default function App() {
   useEffect(() => { if (user?.email) { load(); music.refreshSongs(); } }, [user?.email, load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const profile = data?.profile;
-  useEffect(() => { try { applyAccent(JSON.parse(profile?.equippedJson || "{}").accent); } catch { applyAccent(); } }, [profile?.equippedJson]);
+  useEffect(() => { try { const e = JSON.parse(profile?.equippedJson || "{}"); applyAccent(e.accent); applyTheme(e.theme); } catch { applyAccent(); applyTheme(); } }, [profile?.equippedJson]);
   const progress: any[] = data?.progress || [];
   const runs: any[] = data?.runs || [];
   const totalRuns = progress.reduce((n, p) => n + (p.plays || 0), 0);
@@ -265,9 +271,12 @@ export default function App() {
     );
   };
 
+  if (profile && !profile.realName) return <RealNameGate googleName={user.name || [user.firstName, user.lastName].filter(Boolean).join(" ")} onDone={load} />;
+
   return (
     <div className="min-h-screen text-foreground">
       <div className="aurora" /><div className="grid-veil" />
+      <BroadcastOverlay onAdmin={setIsAdminUser} />
 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-card/70 p-4 backdrop-blur-xl lg:flex">
         <div className="flex items-center gap-2.5 py-2">
@@ -275,7 +284,7 @@ export default function App() {
           <b className="font-display tracking-wide">SHADOWHUB</b>
         </div>
         <nav className="mt-8 space-y-1 overflow-y-auto">
-          {NAV.map(([id, label, Icon]) => (
+          {[...NAV, ...(isAdminUser ? [["admin", "Admin", TerminalSquare]] as typeof NAV : [])].map(([id, label, Icon]) => (
             <button key={id} onClick={() => setPage(id as Page)} className={"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition " + (page === id ? "bg-primary/20 text-foreground shadow-[inset_3px_0_0_hsl(var(--primary))]" : "text-muted-foreground hover:translate-x-1 hover:bg-secondary")}>
               <Icon size={17} />{label}
             </button>
@@ -304,7 +313,7 @@ export default function App() {
               <div className="text-xs text-muted-foreground">✦ {tokens.toLocaleString()} tokens</div>
               <b className="text-sm">Level {level}</b>
             </div>
-            <button onClick={() => setPage("profile")} title="Profile & account" className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-xl transition hover:scale-105 hover:border-primary">{avatar}</button>
+            <button onClick={() => setPage("profile")} title="Profile & account" className="grid h-10 w-10 place-items-center rounded-full border border-border bg-card text-xl transition hover:scale-105 overflow-hidden hover:border-primary"><AvatarView value={avatar} /></button>
           </div>
         </header>
 
@@ -411,10 +420,10 @@ export default function App() {
 
           {page === "tools" && <div className="fadeup"><Tools /></div>}
           {page === "ai" && <ChatBot />}
-          {page === "chatroom" && <ChatRoom myEmail={user.email} notify={notify} />}
+          {page === "chatroom" && <ChatRoom myEmail={user.email} notify={notify} isAdmin={isAdminUser} />}
           {page === "games" && <CommunityGames notify={notify} />}
           {page === "stash" && <CodeVault notify={notify} />}
-          {page === "learn" && <Learn onOpenSim={(id) => { const g = GAMES.find((x) => x.id === id); if (g) openGame(g); }} onAskTutor={() => setPage("council")} />}
+          {page === "learn" && <Learn onOpenSim={(id) => { const g = GAMES.find((x) => x.id === id); if (g) openGame(g); }} onAskTutor={() => setPage("ai")} />}
           {page === "music" && <MusicPage m={music} />}
 
           {page === "achievements" && (
@@ -445,32 +454,7 @@ export default function App() {
             </div>
           )}
 
-          {page === "council" && (
-            <div className="grid gap-5 fadeup lg:grid-cols-[240px_1fr]">
-              <div className="space-y-2">
-                {AGENTS.map((a) => (
-                  <button key={a.id} onClick={() => setAgent(a.id)} className={"block w-full rounded-xl border p-3 text-left transition " + (agent === a.id ? "border-primary bg-primary/10" : "border-border bg-card hover:bg-secondary")}>
-                    <b>{a.name}</b><div className="text-xs text-muted-foreground">{a.role}</div>
-                  </button>
-                ))}
-              </div>
-              <div className="flex min-h-[520px] flex-col rounded-2xl border border-border bg-card p-4">
-                <div className="flex items-center gap-2"><Bot size={18} className="text-primary" /><h3 className="font-display font-semibold">{AGENTS.find((a) => a.id === agent)?.name}</h3></div>
-                <p className="mt-1 text-xs text-muted-foreground">{AGENTS.find((a) => a.id === agent)?.desc}</p>
-                <div className="flex-1 space-y-3 overflow-y-auto py-4">
-                  {chatFor.length === 0 && <div className="text-sm text-muted-foreground">Ask about games, saves, quests, tokens, or your progress.</div>}
-                  {chatFor.map((m, i) => (
-                    <div key={i} className={"max-w-[85%] rounded-xl p-3 text-sm " + (m.from === "you" ? "ml-auto bg-primary/20" : "bg-secondary")}>{m.text}</div>
-                  ))}
-                  {sending && <div className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 size={14} className="animate-spin" /> Thinking…</div>}
-                </div>
-                <form onSubmit={(e) => { e.preventDefault(); send(); }} className="flex gap-2">
-                  <input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Ask the council…" className="min-w-0 flex-1 rounded-xl border border-border bg-background p-3 text-sm outline-none" />
-                  <button disabled={sending} className="grid w-12 place-items-center rounded-xl bg-primary text-primary-foreground disabled:opacity-50"><Send size={16} /></button>
-                </form>
-              </div>
-            </div>
-          )}
+          {page === "admin" && isAdminUser && <AdminTerminal />}
 
           {page === "profile" && <ProfilePage key={profile?.updatedDate || "p"} profile={profile} progress={progress} email={user.email} level={level} levelProg={levelProg} runs={runs} inventory={inventory} onSaved={load} notify={notify} />}
 
@@ -553,7 +537,7 @@ function Landing() {
           <span className="font-mono text-xs uppercase tracking-[.3em] text-primary">Shadowhub</span>
         </div>
         <h1 className="mt-6 font-display text-4xl font-bold glow-text">Your games.<br />Your progress.</h1>
-        <p className="mt-4 text-sm text-muted-foreground">A dark arcade hub — instant-boot games, auto-saving progress, daily quests, a store, an AI council, and a toolkit. Sign in to open your save.</p>
+        <p className="mt-4 text-sm text-muted-foreground">A dark arcade hub — instant-boot games, auto-saving progress, daily quests, a store, an AI assistant, and a toolkit. Sign in to open your save.</p>
         <button onClick={() => loginWithRedirect()} className="mt-7 w-full rounded-xl bg-primary px-5 py-3.5 font-semibold text-primary-foreground transition hover:brightness-110">Sign in / create account</button>
         <p className="mt-4 text-center text-xs text-muted-foreground">Continue with Google or a one-time email code.</p>
       </div>

@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import { createEndpoint } from 'zitejs/backend';
 import { zite } from 'zitejs/db';
+import { isAdmin } from '../lib/admin';
+import { purgeBroken } from '../lib/purge';
 
 export default createEndpoint({
   description: 'Lists community games',
@@ -13,6 +15,7 @@ export default createEndpoint({
     })),
   }),
   execute: async ({ context }) => {
+    await purgeBroken();
     const { records } = await zite.communityGames.findAll({
       fields: ['title', 'description', 'genre', 'link', 'authorName', 'authorEmail', 'plays', 'sharedAt'] as never,
       sort: [{ field: 'sharedAt', direction: 'desc' }], limit: 500,
@@ -22,7 +25,7 @@ export default createEndpoint({
     return {
       games: records.map((r) => ({
         id: r.id, title: r.title || 'Untitled', description: r.description || '', genre: r.genre || 'Game', link: r.link || '',
-        hasCode: withCode.has(r.id), authorName: r.authorName || 'Pilot', mine: r.authorEmail === context.user.email.toLowerCase(),
+        hasCode: withCode.has(r.id), authorName: r.authorName || 'Pilot', mine: isAdmin(context.user.email) || r.authorEmail === context.user.email.toLowerCase(),
         plays: r.plays || 0, sharedAt: r.sharedAt || '',
       })),
     };
