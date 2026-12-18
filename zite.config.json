@@ -12,6 +12,10 @@
     "github": {
       "type": "github",
       "connectionId": "svc_603107"
+    },
+    "openai": {
+      "type": "openai",
+      "connectionId": "svc_603131"
     }
   }
 }
