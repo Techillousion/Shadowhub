@@ -16,6 +16,10 @@
     "openai": {
       "type": "openai",
       "connectionId": "svc_603131"
+    },
+    "anthropic": {
+      "type": "anthropic",
+      "connectionId": "svc_603133"
     }
   }
 }
