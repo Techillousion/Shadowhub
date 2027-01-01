@@ -110,12 +110,13 @@ const COSMETICS: { id: string; name: string; cost: number; swatch: string }[] = 
 ];
 
 const AVATARS = ["🌑", "🦊", "👾", "🛸", "🐉", "⚡", "🔮", "🌸", "🤖", "🎮", "🦅", "💀"];
-const NAV_GROUPS: [string, string[]][] = [["Core", ["home", "ai", "chatroom"]], ["Play", ["library", "games", "catalog", "store", "achievements"]], ["Create", ["stash", "tools", "learn", "music", "browser", "os"]], ["Account", ["profile"]]];
-const NAV: [string, string, any][] = [["os", "ShadeOS (beta)", Monitor],
+const NAV_GROUPS: [string, string[]][] = [["Core", ["home", "ai", "chatroom"]], ["Play", ["library", "games", "catalog", "store", "achievements"]], ["Create", ["stash", "tools", "learn", "music", "browser"]], ["Account", ["profile"]], ["Extras", ["os"]]];
+const NAV: [string, string, any][] = [
   ["home", "Home", Home], ["ai", "AI Chat", MessageSquare], ["chatroom", "Chat", MessagesSquare], ["stash", "Stash", Archive], ["games", "Games", Joystick], ["tools", "Tools", Wrench], ["learn", "Learn", Sparkles], ["library", "Library", Gamepad2], ["music", "Music", Music], ["catalog", "Catalog", BookOpen],
   ["store", "Store", ShoppingBag], ["browser", "Browser", Globe],
-  ["achievements", "Achievements", Trophy], ["profile", "Profile", User],
+  ["achievements", "Achievements", Trophy], ["profile", "Profile", User], ["os", "Shade OS", Monitor],
 ];
+if (localStorage.getItem("sh-sharp-v2") !== "1") { localStorage.setItem("sh-sharp", "0"); localStorage.setItem("sh-sharp-v2", "1"); }
 
 type Page = typeof NAV[number][0] | "game" | "admin";
 
