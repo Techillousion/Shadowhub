@@ -128,6 +128,8 @@ export default function App() {
   const [game, setGame] = useState<Game>(GAMES[0]);
   const [toast, setToast] = useState("");
   const [isAdminUser, setIsAdminUser] = useState(false);
+  const [sharp, setSharp] = useState(() => localStorage.getItem("sh-sharp") === "1");
+  useEffect(() => { const f = () => { const v = localStorage.getItem("sh-sharp") === "1"; setSharp(v); if (v) document.documentElement.setAttribute("data-sharp", "1"); else document.documentElement.removeAttribute("data-sharp"); }; f(); window.addEventListener("sh-sharp", f); return () => window.removeEventListener("sh-sharp", f); }, []);
 
   const [query, setQuery] = useState(""), [filter, setFilter] = useState("All"), [sort, setSort] = useState("recent");
   const [name, setName] = useState(""), [tagline, setTagline] = useState(""), [avatar, setAvatar] = useState("🌑");
@@ -247,7 +249,7 @@ export default function App() {
     const locked = g.locked && !unlockedGames.includes(g.id);
     return (
       <button onClick={() => openGame(g)} className="card-hover group relative overflow-hidden rounded-2xl border border-border bg-card p-4 text-left">
-        <div className="pointer-events-none absolute left-0 top-0 h-full w-[2px] opacity-60 transition-opacity group-hover:opacity-100" style={{ background: g.accent }} />
+        {sharp ? <div className="pointer-events-none absolute left-0 top-0 h-full w-[2px] opacity-60 transition-opacity group-hover:opacity-100" style={{ background: g.accent }} /> : <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full blur-2xl opacity-25 transition-opacity group-hover:opacity-50" style={{ background: g.accent }} />}
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] uppercase tracking-[.22em] text-muted-foreground">{g.category}</span>
           {g.soon && <span className="rounded-full bg-secondary px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">Coming soon</span>}
@@ -273,15 +275,15 @@ export default function App() {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-background/95 p-4 lg:flex">
         <div className="flex items-center gap-2.5 py-2">
           <Logo size={36} />
-          <div><b className="font-mono text-sm tracking-[.25em]">SHADOWHUB</b><div className="font-mono text-[9px] tracking-widest text-primary">SYS.ONLINE ●</div></div>
+          {sharp ? <div><b className="font-mono text-sm tracking-[.25em]">SHADOWHUB</b><div className="font-mono text-[9px] tracking-widest text-primary">SYS.ONLINE</div></div> : <b className="font-display tracking-wide">SHADOWHUB</b>}
         </div>
         <nav className="mt-6 space-y-5 overflow-y-auto pr-1">
           {[...NAV_GROUPS, ...(isAdminUser ? [["Root", ["admin"]]] as typeof NAV_GROUPS : [])].map(([group, ids], gi) => (
             <div key={group}>
               <div className="mb-1.5 flex items-center gap-2 px-2 font-mono text-[9px] uppercase tracking-[.3em] text-muted-foreground/70"><span className="text-primary">0{gi + 1}</span>{group}<span className="h-px flex-1 bg-border" /></div>
               {ids.map((id) => { const n = [...NAV, ["admin", "Admin", TerminalSquare] as typeof NAV[number]].find((x) => x[0] === id)!; const Icon = n[2]; const on = page === id; return (
-                <button key={id} onClick={() => setPage(id as Page)} className={"group flex w-full items-center gap-3 border-l-2 px-3 py-[7px] font-mono text-[12px] uppercase tracking-wider transition-colors " + (on ? "border-primary bg-primary/10 text-primary" : "border-transparent text-muted-foreground hover:border-border hover:bg-secondary/60 hover:text-foreground")}>
-                  <Icon size={14} strokeWidth={1.75} /><span className="flex-1 text-left">{n[1]}</span>{on && <span className="blink">_</span>}
+                <button key={id} onClick={() => setPage(id as Page)} className={sharp ? "group flex w-full items-center gap-3 border-l-2 px-3 py-[7px] font-mono text-[12px] uppercase tracking-wider transition-colors " + (on ? "border-primary bg-primary/10 text-primary" : "border-transparent text-muted-foreground hover:border-border hover:bg-secondary/60 hover:text-foreground") : "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition " + (on ? "bg-primary/20 text-foreground shadow-[inset_3px_0_0_hsl(var(--primary))]" : "text-muted-foreground hover:translate-x-1 hover:bg-secondary")}>
+                  <Icon size={14} strokeWidth={1.75} /><span className="flex-1 text-left">{n[1]}</span>{on && sharp && <span className="blink">_</span>}
                 </button>); })}
             </div>
           ))}

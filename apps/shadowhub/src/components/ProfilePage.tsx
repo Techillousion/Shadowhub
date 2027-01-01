@@ -101,6 +101,8 @@ export function ProfilePage({ profile, email, level, levelProg, runs, progress, 
 
       {tab === "look" && (
         <div className="space-y-5 rounded-2xl border border-border bg-card p-6">
+          <label className="flex items-center justify-between gap-3 rounded-xl border border-border p-3 text-sm"><span><b>Sharp tech style</b><span className="block text-xs text-muted-foreground">Square corners, terminal menu and teal accent. Off keeps the original look.</span></span>
+            <input type="checkbox" defaultChecked={localStorage.getItem("sh-sharp") === "1"} onChange={(e) => { localStorage.setItem("sh-sharp", e.target.checked ? "1" : "0"); if (e.target.checked) document.documentElement.setAttribute("data-sharp", "1"); else document.documentElement.removeAttribute("data-sharp"); window.dispatchEvent(new Event("sh-sharp")); }} className="h-5 w-5 accent-[hsl(var(--primary))]" /></label>
           <div><div className="text-xs text-muted-foreground">Theme</div>
             <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3">{THEMES.map((t) => (
               <button key={t.id} onClick={() => { setTheme(t.id); applyTheme(t.id); }} className={"flex items-center gap-3 rounded-xl border p-2.5 text-left text-sm transition " + (theme === t.id ? "border-primary bg-primary/10" : "border-border hover:bg-secondary")}>
