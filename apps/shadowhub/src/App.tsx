@@ -5,7 +5,7 @@ import { bootstrap, startRun, finishRun, saveProfile, claimQuest, purchase, aiCh
 import {
   Home, Gamepad2, BookOpen, ShoppingBag, User, Globe, Bot, Trophy, Search, Play,
   LogOut, ArrowLeft, ExternalLink, Download, Wrench, Music, Music2, Sparkles,
-  Flame, Target, Loader2, Send, Shield, Zap,
+  Flame, Target, Loader2, Send, Shield, Zap, Monitor,
 } from "lucide-react";
 import { useMusic } from "./hooks/useMusic";
 import { Tools } from "./components/Tools";
@@ -25,6 +25,7 @@ import { AdminTerminal } from "./components/AdminTerminal";
 import { BroadcastOverlay } from "./components/BroadcastOverlay";
 import { RealNameGate } from "./components/RealNameGate";
 import { TerminalSquare } from "lucide-react";
+import { ShadeOS } from "./components/ShadeOS";
 
 type Game = {
   id: string; name: string; category: string; desc: string;
@@ -67,29 +68,19 @@ const GAMES: Game[] = [
   { id: "pk-plinko", name: "Plinko", category: "Chance", desc: "Drop balls through pegs — fictional points.", src: "/catalog/arcade-pack.html?g=plinko", accent: "#5ad1ff" },
   { id: "pk-roulette", name: "Roulette Wheel", category: "Chance", desc: "Spin red, black or green — fictional points.", src: "/catalog/arcade-pack.html?g=roulette", accent: "#ff5ad1" },
   { id: "pk-mines", name: "Mines", category: "Chance", desc: "Find gems, dodge mines, cash out.", src: "/catalog/arcade-pack.html?g=mines", accent: "#ffd166" },
-  { id: "adv-0", name: "Shadow Realm RPG", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "adv-1", name: "Cyber-Grid Hack", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "adv-2", name: "Orbit Mechanics", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "adv-3", name: "Alchemist’s Lab", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "adv-4", name: "Macro-Economy", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "adv-5", name: "Code Breaker", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "adv-6", name: "Neural Network", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "adv-7", name: "Bio-Forge", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "adv-8", name: "Deep Space Trader", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "adv-9", name: "Chronos Paradox", category: "Advanced", desc: "Large strategy title — in development.", soon: true, accent: "#b368ff" },
-  { id: "cs-0", name: "Tetris", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "cs-1", name: "Pac-Man", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "cs-2", name: "Space Invaders", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "cs-3", name: "Asteroids", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "cs-4", name: "Frogger", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "cs-5", name: "Maze Runner", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "cs-6", name: "Chess", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "cs-7", name: "Checkers", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "cs-8", name: "Battleship", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "cs-9", name: "Texas Hold’em", category: "Coming Soon", desc: "Game files not added yet.", soon: true, accent: "#666" },
-  { id: "chroma-breach", name: "Chroma Breach", category: "Exclusive", desc: "A wave shooter shaped by your loadout.", locked: true, accent: "#ff4f6d" },
-  { id: "the-visitor", name: "The Visitor", category: "Exclusive", desc: "An atmospheric narrative trial.", locked: true, accent: "#9a7bff" },
-  { id: "growing-games", name: "Growing Games", category: "Exclusive", desc: "Care for a mutation garden.", locked: true, accent: "#19c37d" },
+  { id: "rp-tetris", name: "Tetris", category: "Puzzle", desc: "Rotate and clear falling blocks.", src: "/catalog/retro-pack.html?g=tetris", accent: "#5ad1ff" },
+  { id: "rp-invaders", name: "Space Invaders", category: "Arcade", desc: "Hold the line against the descending fleet.", src: "/catalog/retro-pack.html?g=invaders", accent: "#19c37d" },
+  { id: "rp-asteroids", name: "Asteroids", category: "Arcade", desc: "Thrust, rotate and blast drifting rocks.", src: "/catalog/retro-pack.html?g=asteroids", accent: "#f5a623" },
+  { id: "rp-maze", name: "Maze Runner", category: "Puzzle", desc: "Escape a fresh random maze each round.", src: "/catalog/retro-pack.html?g=maze", accent: "#b368ff" },
+  { id: "rp-frogger", name: "Frogger", category: "Arcade", desc: "Hop across lanes of traffic.", src: "/catalog/retro-pack.html?g=frogger", accent: "#3ad16a" },
+  { id: "rp-math", name: "Math Blitz", category: "Educational", desc: "Solve as many problems as you can in 60s.", src: "/catalog/retro-pack.html?g=math", accent: "#ffd166" },
+  { id: "rp-elements", name: "Element Quiz", category: "Educational", desc: "Match chemical symbols to elements.", src: "/catalog/retro-pack.html?g=elements", accent: "#19d3ff" },
+  { id: "rp-capitals", name: "Capitals Sprint", category: "Educational", desc: "Name the capital — world geography drill.", src: "/catalog/retro-pack.html?g=capitals", accent: "#ff8a3d" },
+  { id: "rp-typing", name: "Type Racer", category: "Educational", desc: "Type words fast and accurately — WPM tracked.", src: "/catalog/retro-pack.html?g=typing", accent: "#ff5ad1" },
+  { id: "rp-binary", name: "Binary Breaker", category: "Educational", desc: "Convert binary to decimal against the clock.", src: "/catalog/retro-pack.html?g=binary", accent: "#79baa2" },
+  { id: "chroma-breach", name: "Chroma Breach", category: "Exclusive", desc: "Hard-mode wave shooter with faster, tougher fleets.", src: "/catalog/retro-pack.html?g=invaders&hard=1", locked: true, accent: "#ff4f6d" },
+  { id: "the-visitor", name: "The Visitor", category: "Exclusive", desc: "Dark maze trial — limited vision, find the exit.", src: "/catalog/retro-pack.html?g=maze&dark=1", locked: true, accent: "#9a7bff" },
+  { id: "growing-games", name: "Growing Games", category: "Exclusive", desc: "Care for a mutation garden in the plant lab.", src: "/catalog/plant-lab.html", locked: true, accent: "#19c37d" },
 ];
 
 const AGENTS = [
@@ -119,7 +110,8 @@ const COSMETICS: { id: string; name: string; cost: number; swatch: string }[] = 
 ];
 
 const AVATARS = ["🌑", "🦊", "👾", "🛸", "🐉", "⚡", "🔮", "🌸", "🤖", "🎮", "🦅", "💀"];
-const NAV: [string, string, any][] = [
+const NAV_GROUPS: [string, string[]][] = [["Core", ["home", "os", "ai", "chatroom"]], ["Play", ["library", "games", "catalog", "store", "achievements"]], ["Create", ["stash", "tools", "learn", "music", "browser"]], ["Account", ["profile"]]];
+const NAV: [string, string, any][] = [["os", "ShadeOS", Monitor],
   ["home", "Home", Home], ["ai", "AI Chat", MessageSquare], ["chatroom", "Chat", MessagesSquare], ["stash", "Stash", Archive], ["games", "Games", Joystick], ["tools", "Tools", Wrench], ["learn", "Learn", Sparkles], ["library", "Library", Gamepad2], ["music", "Music", Music], ["catalog", "Catalog", BookOpen],
   ["store", "Store", ShoppingBag], ["browser", "Browser", Globe],
   ["achievements", "Achievements", Trophy], ["profile", "Profile", User],
@@ -255,7 +247,7 @@ export default function App() {
     const locked = g.locked && !unlockedGames.includes(g.id);
     return (
       <button onClick={() => openGame(g)} className="card-hover group relative overflow-hidden rounded-2xl border border-border bg-card p-4 text-left">
-        <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full blur-2xl opacity-25 transition-opacity group-hover:opacity-50" style={{ background: g.accent }} />
+        <div className="pointer-events-none absolute left-0 top-0 h-full w-[2px] opacity-60 transition-opacity group-hover:opacity-100" style={{ background: g.accent }} />
         <div className="flex items-center justify-between">
           <span className="font-mono text-[10px] uppercase tracking-[.22em] text-muted-foreground">{g.category}</span>
           {g.soon && <span className="rounded-full bg-secondary px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-muted-foreground">Coming soon</span>}
@@ -278,16 +270,20 @@ export default function App() {
       <div className="aurora" /><div className="grid-veil" />
       <BroadcastOverlay onAdmin={setIsAdminUser} />
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-card/70 p-4 backdrop-blur-xl lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-background/95 p-4 lg:flex">
         <div className="flex items-center gap-2.5 py-2">
           <Logo size={36} />
-          <b className="font-display tracking-wide">SHADOWHUB</b>
+          <div><b className="font-mono text-sm tracking-[.25em]">SHADOWHUB</b><div className="font-mono text-[9px] tracking-widest text-primary">SYS.ONLINE ●</div></div>
         </div>
-        <nav className="mt-8 space-y-1 overflow-y-auto">
-          {[...NAV, ...(isAdminUser ? [["admin", "Admin", TerminalSquare]] as typeof NAV : [])].map(([id, label, Icon]) => (
-            <button key={id} onClick={() => setPage(id as Page)} className={"flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition " + (page === id ? "bg-primary/20 text-foreground shadow-[inset_3px_0_0_hsl(var(--primary))]" : "text-muted-foreground hover:translate-x-1 hover:bg-secondary")}>
-              <Icon size={17} />{label}
-            </button>
+        <nav className="mt-6 space-y-5 overflow-y-auto pr-1">
+          {[...NAV_GROUPS, ...(isAdminUser ? [["Root", ["admin"]]] as typeof NAV_GROUPS : [])].map(([group, ids], gi) => (
+            <div key={group}>
+              <div className="mb-1.5 flex items-center gap-2 px-2 font-mono text-[9px] uppercase tracking-[.3em] text-muted-foreground/70"><span className="text-primary">0{gi + 1}</span>{group}<span className="h-px flex-1 bg-border" /></div>
+              {ids.map((id) => { const n = [...NAV, ["admin", "Admin", TerminalSquare] as typeof NAV[number]].find((x) => x[0] === id)!; const Icon = n[2]; const on = page === id; return (
+                <button key={id} onClick={() => setPage(id as Page)} className={"group flex w-full items-center gap-3 border-l-2 px-3 py-[7px] font-mono text-[12px] uppercase tracking-wider transition-colors " + (on ? "border-primary bg-primary/10 text-primary" : "border-transparent text-muted-foreground hover:border-border hover:bg-secondary/60 hover:text-foreground")}>
+                  <Icon size={14} strokeWidth={1.75} /><span className="flex-1 text-left">{n[1]}</span>{on && <span className="blink">_</span>}
+                </button>); })}
+            </div>
           ))}
         </nav>
         <div className="mt-auto space-y-3">
@@ -305,7 +301,7 @@ export default function App() {
         <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-background/80 px-5 py-3.5 backdrop-blur-xl">
           <div>
             <div className="font-mono text-[10px] uppercase tracking-[.3em] text-primary/70">Shadowhub / {title}</div>
-            <h1 className="mt-0.5 font-display text-xl font-semibold">{title}</h1>
+            <h1 className="mt-0.5 font-display text-xl font-semibold tracking-tight">{title}</h1>
           </div>
           <div className="flex items-center gap-4">
             <MusicBar m={music} />
@@ -317,7 +313,7 @@ export default function App() {
           </div>
         </header>
 
-        <motion.div key={page} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="mx-auto max-w-7xl space-y-6 p-4 pb-28 md:p-8">
+        <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }} className="mx-auto max-w-7xl space-y-6 p-4 pb-28 md:p-8">
           {page === "home" && (
             <div className="space-y-6 fadeup">
               <HomeHub name={name} avatar={avatar} level={level} levelProg={levelProg} stats={{ runs: totalRuns, score: totalScore, played, tokens }} go={(p) => setPage(p as Page)} />
@@ -419,6 +415,7 @@ export default function App() {
           )}
 
           {page === "tools" && <div className="fadeup"><Tools /></div>}
+          {page === "os" && <ShadeOS games={GAMES.filter((g) => g.src && !g.locked)} openGame={openGame} />}
           {page === "ai" && <ChatBot />}
           {page === "chatroom" && <ChatRoom myEmail={user.email} notify={notify} isAdmin={isAdminUser} />}
           {page === "games" && <CommunityGames notify={notify} />}
@@ -539,7 +536,7 @@ function Landing() {
         <h1 className="mt-6 font-display text-4xl font-bold glow-text">Your games.<br />Your progress.</h1>
         <p className="mt-4 text-sm text-muted-foreground">A dark arcade hub — instant-boot games, auto-saving progress, daily quests, a store, an AI assistant, and a toolkit. Sign in to open your save.</p>
         <button onClick={() => loginWithRedirect()} className="mt-7 w-full rounded-xl bg-primary px-5 py-3.5 font-semibold text-primary-foreground transition hover:brightness-110">Sign in / create account</button>
-        <p className="mt-4 text-center text-xs text-muted-foreground">Continue with Google or a one-time email code.</p>
+        <p className="mt-4 text-center text-xs text-muted-foreground">Continue with Google.</p>
       </div>
     </div>
   );

@@ -5,6 +5,12 @@ declare namespace NodeJS {
   interface ProcessEnv {
     /** Public URL of the current app. */
     ZITE_APP_URL: string;
+    /** github access token (github) */
+    ZITE_GITHUB_ACCESS_TOKEN: string;
+    /** openai access token (openai) */
+    ZITE_OPENAI_ACCESS_TOKEN: string;
+    /** anthropic access token (anthropic) */
+    ZITE_ANTHROPIC_ACCESS_TOKEN: string;
     /** Password that unlocks the Shadowhub admin terminal */
     ZITE_ADMIN_PASSWORD: string;
     [key: string]: string | undefined;
