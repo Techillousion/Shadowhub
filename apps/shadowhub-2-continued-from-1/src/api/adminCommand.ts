@@ -20,12 +20,12 @@ const HELP = [
 ];
 
 export default createEndpoint({
-  description: 'Runs an admin terminal command (admins only, password required)',
+  description: 'Runs an admin terminal command (admins only)',
   authenticated: true,
-  inputSchema: z.object({ password: z.string(), command: z.string().max(2000) }),
+  inputSchema: z.object({ password: z.string().optional(), command: z.string().max(2000) }),
   outputSchema: z.object({ output: z.array(z.string()) }),
   execute: async ({ input, context }) => {
-    assertAdmin(context.user.email, input.password);
+    assertAdmin(context.user.email);
     const [cmd = '', ...rest] = input.command.trim().split(/\s+/);
     const arg = rest.join(' ').trim();
     const me = context.user.email;

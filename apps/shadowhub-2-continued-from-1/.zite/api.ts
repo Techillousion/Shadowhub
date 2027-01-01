@@ -9,6 +9,7 @@ import type { default as _AiChatEp } from '../src/api/aiChat';
 import type { default as _AskBotEp } from '../src/api/askBot';
 import type { default as _BootstrapEp } from '../src/api/bootstrap';
 import type { default as _ClaimQuestEp } from '../src/api/claimQuest';
+import type { default as _CourseLessonEp } from '../src/api/courseLesson';
 import type { default as _CreateCodeShareEp } from '../src/api/createCodeShare';
 import type { default as _CreateGameEp } from '../src/api/createGame';
 import type { default as _CreateRoomEp } from '../src/api/createRoom';
@@ -23,11 +24,13 @@ import type { default as _LeaveRoomEp } from '../src/api/leaveRoom';
 import type { default as _ListChatMessagesEp } from '../src/api/listChatMessages';
 import type { default as _ListCodeSharesEp } from '../src/api/listCodeShares';
 import type { default as _ListGamesEp } from '../src/api/listGames';
+import type { default as _ListProjectsEp } from '../src/api/listProjects';
 import type { default as _ListRoomsEp } from '../src/api/listRooms';
 import type { default as _ListSongsEp } from '../src/api/listSongs';
 import type { default as _PollBroadcastsEp } from '../src/api/pollBroadcasts';
 import type { default as _PurchaseEp } from '../src/api/purchase';
 import type { default as _SaveProfileEp } from '../src/api/saveProfile';
+import type { default as _SaveProjectEp } from '../src/api/saveProject';
 import type { default as _SendChatMessageEp } from '../src/api/sendChatMessage';
 import type { default as _SetRealNameEp } from '../src/api/setRealName';
 import type { default as _StartRunEp } from '../src/api/startRun';
@@ -69,6 +72,11 @@ type _ClaimQuestCfg = typeof _ClaimQuestEp;
 export type ClaimQuestInputType = NonNullable<_ClaimQuestCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ClaimQuestCfg['execute']>[0]['input'];
 export type ClaimQuestOutputType = Awaited<ReturnType<_ClaimQuestCfg['execute']>>;
 export const claimQuest = createCaller<ClaimQuestInputType, ClaimQuestOutputType>('claimQuest');
+
+type _CourseLessonCfg = typeof _CourseLessonEp;
+export type CourseLessonInputType = NonNullable<_CourseLessonCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CourseLessonCfg['execute']>[0]['input'];
+export type CourseLessonOutputType = Awaited<ReturnType<_CourseLessonCfg['execute']>>;
+export const courseLesson = createCaller<CourseLessonInputType, CourseLessonOutputType>('courseLesson');
 
 type _CreateCodeShareCfg = typeof _CreateCodeShareEp;
 export type CreateCodeShareInputType = NonNullable<_CreateCodeShareCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_CreateCodeShareCfg['execute']>[0]['input'];
@@ -140,6 +148,11 @@ export type ListGamesInputType = NonNullable<_ListGamesCfg['inputSchema']> exten
 export type ListGamesOutputType = Awaited<ReturnType<_ListGamesCfg['execute']>>;
 export const listGames = createCaller<ListGamesInputType, ListGamesOutputType>('listGames');
 
+type _ListProjectsCfg = typeof _ListProjectsEp;
+export type ListProjectsInputType = NonNullable<_ListProjectsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListProjectsCfg['execute']>[0]['input'];
+export type ListProjectsOutputType = Awaited<ReturnType<_ListProjectsCfg['execute']>>;
+export const listProjects = createCaller<ListProjectsInputType, ListProjectsOutputType>('listProjects');
+
 type _ListRoomsCfg = typeof _ListRoomsEp;
 export type ListRoomsInputType = NonNullable<_ListRoomsCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_ListRoomsCfg['execute']>[0]['input'];
 export type ListRoomsOutputType = Awaited<ReturnType<_ListRoomsCfg['execute']>>;
@@ -164,6 +177,11 @@ type _SaveProfileCfg = typeof _SaveProfileEp;
 export type SaveProfileInputType = NonNullable<_SaveProfileCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveProfileCfg['execute']>[0]['input'];
 export type SaveProfileOutputType = Awaited<ReturnType<_SaveProfileCfg['execute']>>;
 export const saveProfile = createCaller<SaveProfileInputType, SaveProfileOutputType>('saveProfile');
+
+type _SaveProjectCfg = typeof _SaveProjectEp;
+export type SaveProjectInputType = NonNullable<_SaveProjectCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveProjectCfg['execute']>[0]['input'];
+export type SaveProjectOutputType = Awaited<ReturnType<_SaveProjectCfg['execute']>>;
+export const saveProject = createCaller<SaveProjectInputType, SaveProjectOutputType>('saveProject');
 
 type _SendChatMessageCfg = typeof _SendChatMessageEp;
 export type SendChatMessageInputType = NonNullable<_SendChatMessageCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SendChatMessageCfg['execute']>[0]['input'];
@@ -204,6 +222,7 @@ export const api = {
   askBot,
   bootstrap,
   claimQuest,
+  courseLesson,
   createCodeShare,
   createGame,
   createRoom,
@@ -218,11 +237,13 @@ export const api = {
   listChatMessages,
   listCodeShares,
   listGames,
+  listProjects,
   listRooms,
   listSongs,
   pollBroadcasts,
   purchase,
   saveProfile,
+  saveProject,
   sendChatMessage,
   setRealName,
   startRun,

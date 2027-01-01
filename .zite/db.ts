@@ -495,6 +495,28 @@ export type BroadcastsRecordInput = {
   durationSeconds: string | number | null;
 };
 
+/** A record in the "Learning Projects" table, as it is read back. */
+export type LearningProjectsRecordType = {
+  id: string;
+  /** Primary field. "Title" */
+  title?: string;
+  link?: string;
+  imageUrl?: string;
+  description?: string;
+  authorName?: string;
+  owner?: string | string[];
+};
+
+/** What you may write when creating or updating a record in the "Learning Projects" table. */
+export type LearningProjectsRecordInput = {
+  title: string | null;
+  link: string | null;
+  imageUrl: string | null;
+  description: string | null;
+  authorName: string | null;
+  owner: string | string[] | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -519,6 +541,7 @@ export const zite = {
   voiceParticipants: createTableClient<VoiceParticipantsRecordType, VoiceParticipantsRecordInput>('VoiceParticipants'), // "Voice Participants"
   voiceSignals: createTableClient<VoiceSignalsRecordType, VoiceSignalsRecordInput>('VoiceSignals'), // "Voice Signals"
   broadcasts: createTableClient<BroadcastsRecordType, BroadcastsRecordInput>('Broadcasts'), // "Broadcasts"
+  learningProjects: createTableClient<LearningProjectsRecordType, LearningProjectsRecordInput>('LearningProjects'), // "Learning Projects"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

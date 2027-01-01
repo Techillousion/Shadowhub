@@ -1,22 +1,20 @@
 import { useEffect, useRef, useState } from "react";
 import { adminCommand } from "zitejs/api";
-import { Lock, Terminal } from "lucide-react";
+import { Terminal } from "lucide-react";
 
 type Line = { t: "in" | "out" | "err"; s: string };
 
 export function AdminTerminal() {
-  const [pw, setPw] = useState(() => sessionStorage.getItem("sh_admin_pw") || "");
-  const [unlocked, setUnlocked] = useState(false);
-  const [lines, setLines] = useState<Line[]>([{ t: "out", s: "SHADOWHUB ADMIN TERMINAL v1 — type `help`" }]);
+    const [lines, setLines] = useState<Line[]>([{ t: "out", s: "SHADOWHUB ADMIN TERMINAL v1 — type `help`" }]);
   const [cmd, setCmd] = useState(""), [busy, setBusy] = useState(false);
   const [hist, setHist] = useState<string[]>([]), [hi, setHi] = useState(-1);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView(); }, [lines]);
 
-  const run = async (c: string, password = pw) => {
+  const run = async (c: string) => {
     setBusy(true);
     try {
-      const r = await adminCommand({ password, command: c });
+      const r = await adminCommand({ command: c });
       setLines((l) => [...l, ...(c ? [{ t: "in" as const, s: c }] : []), ...r.output.map((s) => ({ t: "out" as const, s }))]);
       return true;
     } catch (e: any) {
@@ -24,18 +22,6 @@ export function AdminTerminal() {
       return false;
     } finally { setBusy(false); }
   };
-
-  const unlock = async () => { if (await run("", pw)) { sessionStorage.setItem("sh_admin_pw", pw); setUnlocked(true); } else setLines([{ t: "err", s: "ACCESS DENIED" }]); };
-
-  if (!unlocked) return (
-    <div className="mx-auto mt-10 max-w-sm rounded-2xl border border-primary/40 bg-black/80 p-6 font-mono shadow-[0_0_40px_hsl(var(--primary)/.25)]">
-      <div className="flex items-center gap-2 text-primary"><Lock size={16} /> RESTRICTED</div>
-      <p className="mt-2 text-xs text-muted-foreground">Enter the admin password.</p>
-      <input type="password" autoFocus value={pw} onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && unlock()} className="mt-4 w-full rounded-lg border border-border bg-background p-2.5 text-sm outline-none focus:border-primary" />
-      {lines[0]?.t === "err" && <p className="mt-2 text-xs text-destructive">ACCESS DENIED</p>}
-      <button onClick={unlock} disabled={busy} className="mt-4 w-full rounded-lg bg-primary py-2.5 text-sm font-bold text-primary-foreground">{busy ? "VERIFYING…" : "UNLOCK"}</button>
-    </div>
-  );
 
   return (
     <div className="overflow-hidden rounded-2xl border border-primary/40 bg-black font-mono text-sm shadow-[0_0_40px_hsl(var(--primary)/.2)]" onClick={() => document.getElementById("adm-in")?.focus()}>

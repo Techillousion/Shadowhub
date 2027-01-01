@@ -112,3 +112,11 @@ html[data-sharp="1"] .card-hover::after{content:'';position:absolute;top:0;left:
 .hud-corner{position:relative}
 .hud-corner::before{content:'';position:absolute;right:-1px;top:-1px;width:14px;height:14px;border-top:2px solid hsl(var(--primary));border-right:2px solid hsl(var(--primary))}
 @keyframes blink{50%{opacity:0}}.blink{animation:blink 1s steps(1) infinite}
+
+/* learning mode: calm textbook look */
+.lm-root{background:linear-gradient(160deg,#fbf8f2 0%,#f3efe6 55%,#eef2ef 100%);font-family:Georgia,'Times New Roman',serif}
+.lm-root button,.lm-root input,.lm-root select,.lm-root textarea,.lm-root p,.lm-root li{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+.lm-root .font-serif,.lm-root h1,.lm-root h2{font-family:Georgia,'Times New Roman',serif}
+.lm-fade{animation:lmFade .35s ease-out}
+@keyframes lmFade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lm-fade{animation:none}}

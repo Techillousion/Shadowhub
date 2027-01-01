@@ -1365,6 +1365,72 @@
           }
         }
       ]
+    },
+    {
+      "id": "ttUH8NrZ3Vr",
+      "sdkName": "learningProjects",
+      "name": "Learning Projects",
+      "primaryFieldId": "fcszd4cCe7t",
+      "fields": [
+        {
+          "id": "fcszd4cCe7t",
+          "sdkName": "title",
+          "definition": {
+            "name": "Title",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f8nuB3dYdqn",
+          "sdkName": "link",
+          "definition": {
+            "name": "Link",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "f2WXnqukx3J",
+          "sdkName": "imageUrl",
+          "definition": {
+            "name": "Image Url",
+            "type": "url",
+            "template": {}
+          }
+        },
+        {
+          "id": "fwRdhGfmN1h",
+          "sdkName": "description",
+          "definition": {
+            "name": "Description",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fvXyFgYXZTD",
+          "sdkName": "authorName",
+          "definition": {
+            "name": "Author Name",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "fg9uiPLRaKY",
+          "sdkName": "owner",
+          "definition": {
+            "name": "Owner",
+            "type": "user",
+            "template": {
+              "internalOnly": false,
+              "allowMultiple": false,
+              "deleteRowWhenUserDeleted": false
+            }
+          }
+        }
+      ]
     }
   ]
 }

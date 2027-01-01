@@ -26,6 +26,7 @@ import { BroadcastOverlay } from "./components/BroadcastOverlay";
 import { RealNameGate } from "./components/RealNameGate";
 import { TerminalSquare } from "lucide-react";
 import { ShadeOS } from "./components/ShadeOS";
+import { LearningMode } from "./components/learnmode/LearningMode";
 
 type Game = {
   id: string; name: string; category: string; desc: string;
@@ -129,6 +130,17 @@ export default function App() {
   const [game, setGame] = useState<Game>(GAMES[0]);
   const [toast, setToast] = useState("");
   const [isAdminUser, setIsAdminUser] = useState(false);
+  const [learning, setLearning] = useState(() => localStorage.getItem("sh-learning") === "1");
+  useEffect(() => { localStorage.setItem("sh-learning", learning ? "1" : "0"); }, [learning]);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey) return;
+      const t = e.target as HTMLElement;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+      e.preventDefault(); setLearning((v) => !v);
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }, []);
   const [sharp, setSharp] = useState(() => localStorage.getItem("sh-sharp") === "1");
   useEffect(() => { const f = () => { const v = localStorage.getItem("sh-sharp") === "1"; setSharp(v); if (v) document.documentElement.setAttribute("data-sharp", "1"); else document.documentElement.removeAttribute("data-sharp"); }; f(); window.addEventListener("sh-sharp", f); return () => window.removeEventListener("sh-sharp", f); }, []);
 
@@ -272,6 +284,8 @@ export default function App() {
     <div className="min-h-screen text-foreground">
       <div className="aurora" /><div className="grid-veil" />
       <BroadcastOverlay onAdmin={setIsAdminUser} />
+      {learning && <LearningMode onExit={() => setLearning(false)} />}
+      <button onClick={() => setLearning(true)} title="Learning mode (Tab)" className="fixed bottom-4 right-4 z-40 border border-border bg-background/90 px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-muted-foreground hover:text-foreground">Study mode [Tab]</button>
 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-border bg-background/95 p-4 lg:flex">
         <div className="flex items-center gap-2.5 py-2">
