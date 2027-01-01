@@ -131,15 +131,17 @@ export default function App() {
   const [game, setGame] = useState<Game>(GAMES[0]);
   const [toast, setToast] = useState("");
   const [isAdminUser, setIsAdminUser] = useState(false);
-  const [launched, setLaunched] = useState(() => sessionStorage.getItem("sh-launched") === "1");
+  const [launched, setLaunched] = useState(false);
   const [learning, setLearning] = useState(() => localStorage.getItem("sh-learning") === "1");
   useEffect(() => { localStorage.setItem("sh-learning", learning ? "1" : "0"); }, [learning]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
       const t = e.target as HTMLElement;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
-      e.preventDefault(); setLearning((v) => !v);
+      if (e.key === "Tab") { e.preventDefault(); setLearning((v) => !v); }
+      else if (e.key === "`") { window.location.replace("https://classroom.google.com"); }
+      else if (e.key === "L" && e.shiftKey) { setLaunched(false); }
     };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, []);
@@ -282,7 +284,7 @@ export default function App() {
 
   if (profile && !profile.realName) return <RealNameGate googleName={user.name || [user.firstName, user.lastName].filter(Boolean).join(" ")} onDone={load} />;
 
-  if (!launched) return <Launcher onEnter={() => { sessionStorage.setItem("sh-launched", "1"); setLaunched(true); }} />;
+  if (!launched) return <Launcher onEnter={(v) => { document.documentElement.setAttribute("data-model", v); setLaunched(true); }} />;
 
   return (
     <div className="min-h-screen text-foreground">
@@ -307,6 +309,10 @@ export default function App() {
             </div>
           ))}
         </nav>
+        <div className="mt-auto border-t border-border pt-3">
+          <div className="mb-1.5 px-2 font-mono text-[9px] uppercase tracking-[.3em] text-muted-foreground/70">Keybinds</div>
+          {[["Tab", "Study mode"], ["`", "Panic (Classroom)"], ["Shift+L", "Launcher"]].map(([k, d]) => <div key={k} className="flex items-center justify-between px-2 py-1 text-xs text-muted-foreground"><span>{d}</span><kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-foreground">{k}</kbd></div>)}
+        </div>
         <div className="mt-auto space-y-3">
           <button onClick={music.toggle} className="flex w-full items-center gap-2 rounded-xl border border-border px-3 py-2 text-xs text-muted-foreground transition hover:bg-secondary">
             {music.playing ? <Music2 size={14} className="text-accent" /> : <Music size={14} />}{music.playing ? "Music on" : "Music off"}

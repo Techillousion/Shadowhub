@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { getLauncher } from "zitejs/api";
 import { ArrowLeft, Maximize2, LayoutPanelLeft, Settings2 } from "lucide-react";
-import { DEFAULT_CARDS, TIPS, type Card } from "./cards";
+import { DEFAULT_CARDS, TIPS, VARIANTS, type Card, type Variant } from "./cards";
 import { CardFace } from "./CardFace";
 import { LauncherEditor } from "./LauncherEditor";
 
-type Step = { s: "pick" } | { s: "version"; card: Card } | { s: "mode"; card: Card; url: string } | { s: "run"; url: string; full: boolean } | { s: "loading" };
+type Step = { s: "pick" } | { s: "version"; card: Card } | { s: "mode"; card: Card; url: string } | { s: "run"; url: string; full: boolean } | { s: "model" } | { s: "loading"; v: Variant };
 
-export function Launcher({ onEnter }: { onEnter: () => void }) {
+export function Launcher({ onEnter }: { onEnter: (variant: string) => void }) {
   const [cards, setCards] = useState<Card[] | null>(null);
   const [canEdit, setCanEdit] = useState(false), [editing, setEditing] = useState(false);
   const [step, setStep] = useState<Step>({ s: "pick" });
@@ -19,17 +19,17 @@ export function Launcher({ onEnter }: { onEnter: () => void }) {
     setLeaving(true);
     setTimeout(() => {
       setLeaving(false);
-      if (c.id === "shadowhub" || !c.versions.length) { if (c.id === "shadowhub") setStep({ s: "loading" }); else setStep({ s: "pick" }); return; }
+      if (c.id === "shadowhub" || !c.versions.length) { if (c.id === "shadowhub") setStep({ s: "model" }); else setStep({ s: "pick" }); return; }
       setStep(c.versions.length === 1 ? { s: "mode", card: c, url: c.versions[0].url } : { s: "version", card: c });
     }, 650);
   };
 
   if (editing && cards) return <LauncherEditor initial={cards} onClose={() => { setEditing(false); load(); }} />;
-  if (step.s === "loading") return <Loading onDone={onEnter} />;
+  if (step.s === "loading") return <Loading v={step.v} onDone={() => onEnter(step.v.id)} />;
   if (step.s === "run") return <Runner url={step.url} full={step.full} onBack={() => setStep({ s: "pick" })} />;
 
   return (
-    <div className="lc-root fixed inset-0 z-[95] overflow-y-auto bg-black text-white">
+    <div className="lc-root fixed inset-0 z-[95] overflow-y-auto text-white">
       <div className="lc-bg" />
       <div className="relative mx-auto flex min-h-full max-w-6xl flex-col px-5 py-10">
         <div className="flex items-center justify-between">
@@ -40,10 +40,18 @@ export function Launcher({ onEnter }: { onEnter: () => void }) {
           </div>
         </div>
         <div className="flex flex-1 items-center py-10">
-          {!cards ? <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <div key={i} className="h-80 animate-pulse bg-white/5" />)}</div>
+          {!cards ? <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">{[0, 1, 2, 3].map((i) => <div key={i} className="h-32 animate-pulse rounded-lg bg-white/10" />)}</div>
           : step.s === "pick" ? (
-            <div className="grid w-full gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-3">
               {cards.map((c, i) => <div key={c.id} className={leaving ? "lc-flyup" : "lc-in"} style={{ animationDelay: `${i * 80}ms` }}><CardFace card={c} onClick={() => !leaving && pick(c)} /></div>)}
+            </div>
+          ) : step.s === "model" ? (
+            <div className="lc-in mx-auto flex w-full max-w-2xl flex-col gap-3">
+              <h2 className="mb-1 text-lg font-bold">Choose your Shadowhub</h2>
+              {VARIANTS.map((v) => <button key={v.id} onClick={() => setStep({ s: "loading", v })} style={{ borderColor: v.color + "66" }} className="group flex items-center gap-5 rounded-lg border bg-white/[.06] px-6 py-5 text-left transition hover:-translate-y-0.5 hover:bg-white/10">
+                <i className="h-10 w-1.5 rounded-full" style={{ background: v.color, boxShadow: `0 0 16px ${v.color}` }} />
+                <span className="min-w-0"><b className="block text-xl tracking-tight">{v.name}</b><span className="text-sm text-white/60">{v.tag}</span></span>
+              </button>)}
             </div>
           ) : step.s === "version" ? (
             <Choice title={`${step.card.name} — pick a version`} items={step.card.versions.map((v) => ({ label: v.label, sub: v.url.replace(/^https?:\/\//, ""), go: () => setStep({ s: "mode", card: step.card, url: v.url }) }))} />
@@ -63,8 +71,8 @@ function Choice({ title, items }: { title: string; items: { label: string; sub: 
   return (
     <div className="lc-in mx-auto w-full max-w-xl">
       <h2 className="mb-4 text-lg font-bold">{title}</h2>
-      <div className="grid gap-px bg-white/10">
-        {items.map((it) => <button key={it.label} onClick={it.go} className="flex items-center gap-4 bg-black px-5 py-4 text-left hover:bg-white/5">{it.Icon && <it.Icon size={18} />}<span><b className="block">{it.label}</b><span className="text-xs text-white/50">{it.sub}</span></span></button>)}
+      <div className="flex flex-col gap-2">
+        {items.map((it) => <button key={it.label} onClick={it.go} className="flex items-center gap-4 rounded-lg border border-white/15 bg-white/[.06] px-5 py-4 text-left transition hover:border-white/40 hover:bg-white/10">{it.Icon && <it.Icon size={18} />}<span><b className="block">{it.label}</b><span className="text-xs text-white/50">{it.sub}</span></span></button>)}
       </div>
     </div>
   );
@@ -80,7 +88,7 @@ function Runner({ url, full, onBack }: { url: string; full: boolean; onBack: () 
   );
 }
 
-function Loading({ onDone }: { onDone: () => void }) {
+function Loading({ v, onDone }: { v: Variant; onDone: () => void }) {
   const [p, setP] = useState(0);
   const [tip] = useState(() => TIPS[Math.floor(Math.random() * TIPS.length)]);
   useEffect(() => {
@@ -88,12 +96,12 @@ function Loading({ onDone }: { onDone: () => void }) {
     return () => clearInterval(t);
   }, [onDone]);
   return (
-    <div className="lc-root fixed inset-0 z-[95] flex items-center justify-center bg-black text-white">
+    <div className="lc-root fixed inset-0 z-[95] flex items-center justify-center text-white">
       <div className="lc-bg" />
       <div className="relative w-80">
-        <p className="font-mono text-[10px] uppercase tracking-[.4em] text-purple-300">Entering the shadows</p>
-        <h1 className="mt-1 text-4xl font-black tracking-tight">SHADOWHUB</h1>
-        <div className="mt-6 h-1 bg-white/10"><div className="h-full bg-purple-500 transition-[width] duration-100" style={{ width: Math.min(100, p) + "%" }} /></div>
+        <p className="font-mono text-[10px] uppercase tracking-[.4em]" style={{ color: v.color }}>{v.lore}</p>
+        <h1 className="mt-1 text-4xl font-black uppercase tracking-tight">{v.name}</h1>
+        <div className="mt-6 h-1 bg-white/10"><div className="h-full transition-[width] duration-100" style={{ background: v.color, width: Math.min(100, p) + "%" }} /><div className="hidden" style={{ width: Math.min(100, p) + "%" }} /></div>
         <div className="mt-2 flex justify-between font-mono text-[10px] text-white/40"><span>{p < 35 ? "Loading profile" : p < 70 ? "Syncing coins and buddies" : "Opening the hub"}</span><span>{Math.min(100, Math.floor(p))}%</span></div>
         <p className="mt-8 text-sm text-white/60">{tip}</p>
       </div>

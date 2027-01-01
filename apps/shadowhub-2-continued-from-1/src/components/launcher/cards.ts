@@ -15,3 +15,11 @@ export const TIPS = [
   "Daily rewards stack for 7 days in a row.",
   "Admins and devs wear their titles for a reason.",
 ];
+
+export type Variant = { id: string; name: string; tag: string; color: string; lore: string };
+export const VARIANTS: Variant[] = [
+  { id: "og", name: "Shadowhub", tag: "The OG. Black and purple neon shadow, every core feature.", color: "#a855f7", lore: "Where it all started." },
+  { id: "eclipse", name: "Eclipse Hub", tag: "Gold corona over deep night. Shifts from day to totality.", color: "#f5b942", lore: "When the moon covers the sun, the Shadows wake." },
+  { id: "phantom", name: "Phantom Network", tag: "Ghostly and translucent. Built for chat, friends and squads.", color: "#7dd3fc", lore: "Everyone is connected. Nobody is seen." },
+  { id: "voidarcade", name: "VoidArcade", tag: "Retro void arcade. Games first, bigger leaderboards.", color: "#f0468c", lore: "Insert coin. The void is keeping score." },
+];
