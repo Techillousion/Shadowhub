@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Void Stack</title>
+    <style>
+      :root { color-scheme: dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 16px;
+        background: radial-gradient(120% 100% at 50% 0%, #1a1030 0%, #0a0714 55%, #04030a 100%);
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #f1ecff;
+      }
+      h1 { font-size: 15px; letter-spacing: .42em; text-transform: uppercase; margin: 0 0 14px; color: #d3c2ff; font-weight: 600; text-align: center; }
+      .bar { display: flex; justify-content: space-between; width: 420px; margin: 0 auto 8px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: #8b7fb5; }
+      canvas { border-radius: 16px; border: 1px solid rgba(160,130,255,.22); background: #06040e; box-shadow: 0 30px 80px -40px #8b5cff; display: block; touch-action: none; }
+      .hint { margin-top: 12px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #6c6390; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <div>
+      <h1>Void Stack</h1>
+      <div class="bar"><span>Score <b id="score">0</b></span><span>Height <b id="height">0</b></span></div>
+      <canvas id="c" width="420" height="520"></canvas>
+      <p class="hint">Space or tap to drop</p>
+    </div>
+    <script>
+      const c = document.getElementById('c');
+      const ctx = c.getContext('2d');
+      const scoreEl = document.getElementById('score');
+      const heightEl = document.getElementById('height');
+      const BASE_W = 150;
+      const BLOCK_H = 22;
+
+      let stack, moving, dir, score, over;
+
+      function reset() {
+        stack = [{ x: c.width / 2 - BASE_W / 2, w: BASE_W, y: c.height - 40 }];
+        score = 0;
+        over = false;
+        scoreEl.textContent = '0';
+        heightEl.textContent = '0';
+        spawn();
+      }
+
+      function spawn() {
+        const top = stack[stack.length - 1];
+        moving = { x: 0, w: top.w };
+        dir = 1;
+      }
+
+      function drop() {
+        if (over) return;
+        const top = stack[stack.length - 1];
+        const left = Math.max(moving.x, top.x);
+        const right = Math.min(moving.x + moving.w, top.x + top.w);
+        const w = right - left;
+        if (w <= 2) {
+          over = true;
+          return;
+        }
+        stack.push({ x: left, w, y: top.y - BLOCK_H });
+        score += Math.round(w * 1.5);
+        scoreEl.textContent = String(score);
+        heightEl.textContent = String(stack.length - 1);
+        if (stack.length > 16) stack.shift();
+        spawn();
+      }
+
+      function update() {
+        if (over) return;
+        moving.x += dir * (1.6 + stack.length * 0.16);
+        if (moving.x <= 0) { moving.x = 0; dir = 1; }
+        if (moving.x + moving.w >= c.width) { moving.x = c.width - moving.w; dir = -1; }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        const g = ctx.createRadialGradient(c.width / 2, c.height, 40, c.width / 2, c.height, c.height);
+        g.addColorStop(0, 'rgba(139,92,255,.16)');
+        g.addColorStop(1, 'rgba(6,4,14,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, c.width, c.height);
+
+        stack.forEach((b, i) => {
+          const hue = (i * 18 + 262) % 360;
+          ctx.fillStyle = 'hsl(' + hue + ', 82%, 64%)';
+          ctx.shadowColor = 'hsl(' + hue + ', 82%, 64%)';
+          ctx.shadowBlur = 18;
+          ctx.beginPath();
+          ctx.roundRect(b.x, b.y, b.w, BLOCK_H - 3, 4);
+          ctx.fill();
+        });
+
+        if (!over) {
+          ctx.fillStyle = 'rgba(255,255,255,.92)';
+          ctx.shadowColor = '#ffffff';
+          ctx.shadowBlur = 22;
+          const top = stack[stack.length - 1];
+          const y = top ? top.y - BLOCK_H : c.height - 60;
+          ctx.beginPath();
+          ctx.roundRect(moving.x, y, moving.w, BLOCK_H - 3, 4);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+
+        if (over) {
+          ctx.fillStyle = 'rgba(4,3,10,.8)';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f1ecff';
+          ctx.font = '600 20px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('Stack collapsed', c.width / 2, c.height / 2 - 4);
+          ctx.fillStyle = '#9a8fc2';
+          ctx.font = '12px ui-sans-serif, system-ui, sans-serif';
+          ctx.fillText('Score ' + score + ' · press space to rebuild', c.width / 2, c.height / 2 + 22);
+        }
+      }
+
+      function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          if (over) reset();
+          else drop();
+        }
+      });
+      c.addEventListener('mousedown', () => { if (over) reset(); else drop(); });
+      c.addEventListener('touchstart', (e) => { e.preventDefault(); if (over) reset(); else drop(); }, { passive: false });
+
+      reset();
+      requestAnimationFrame(loop);
+    </script>
+  </body>
+</html>

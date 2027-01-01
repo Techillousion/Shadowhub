@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Plant Growth Lab</title><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#0b0f14;color:#e6f1ea;font:14px system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}
+#top{display:flex;flex-wrap:wrap;gap:14px;padding:10px 14px;background:#111821;align-items:center}
+label{display:flex;flex-direction:column;font-size:11px;color:#8fb3a0;gap:3px}
+button{background:#2fd17a;color:#04130a;border:0;border-radius:8px;padding:7px 12px;font-weight:700;cursor:pointer}
+button.alt{background:#1d2a36;color:#e6f1ea}
+#wrap{flex:1;display:flex;min-height:0}canvas{flex:1;min-width:0}
+#side{width:230px;padding:12px;background:#0f151d;overflow:auto;font-size:12px;line-height:1.6}
+.stat b{color:#2fd17a}@media(max-width:700px){#side{display:none}}
+</style></head><body>
+<div id="top">
+ <button id="play">⏸ Pause</button>
+ <label>Time speed: <span id="spv">1×</span><input id="sp" type="range" min="0" max="7" value="2"></label>
+ <label>Light <span id="lv">70%</span><input id="light" type="range" min="0" max="100" value="70"></label>
+ <label>Water <span id="wv">60%</span><input id="water" type="range" min="0" max="100" value="60"></label>
+ <label>CO₂ <span id="cv">400ppm</span><input id="co2" type="range" min="150" max="1200" value="400"></label>
+ <label>Temp <span id="tv">22°C</span><input id="temp" type="range" min="0" max="45" value="22"></label>
+ <button class="alt" id="mut">🧬 Mutate seed</button><button class="alt" id="reset">↺ New seed</button>
+</div>
+<div id="wrap"><canvas id="c"></canvas><div id="side"></div></div>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');const $=id=>document.getElementById(id);
+const SPEEDS=[0.25,0.5,1,2,5,10,50,200];let run=true,day=0,plant,genes;
+function newGenes(){return{branch:0.55+Math.random()*.2,angle:22+Math.random()*12,leafHue:110+Math.random()*20,flowerHue:Math.random()*360,height:1,droughtTol:.5,mutations:[]}}
+function mutate(){const traits=[['branch',.15,'Branching'],['angle',10,'Branch angle'],['leafHue',40,'Leaf color'],['flowerHue',120,'Flower color'],['height',.35,'Height'],['droughtTol',.3,'Drought tolerance']];const [k,amt,n]=traits[Math.floor(Math.random()*traits.length)];const d=(Math.random()*2-1)*amt;genes[k]=Math.max(k==='height'?.4:0,genes[k]+d);if(k==='branch')genes.branch=Math.min(.85,genes.branch);if(k==='droughtTol')genes.droughtTol=Math.min(1,genes.droughtTol);genes.mutations.unshift(`Day ${day.toFixed(0)}: ${n} ${d>0?'↑':'↓'}`);}
+function reset(){genes=newGenes();day=0;plant={size:0,health:1,biomass:0,flowers:0,stage:'Seed'}}
+reset();
+function env(){return{L:$('light').value/100,W:$('water').value/100,C:+$('co2').value,T:+$('temp').value}}
+function growthRate(){const{L,W,C,T}=env();const tF=Math.exp(-((T-24)**2)/120);const wF=W<.2?W/.2*genes.droughtTol+(1-genes.droughtTol)*W:W>.9?1-(W-.9)*4:1;const cF=Math.min(1.6,C/400);return L*Math.max(0,wF)*tF*cF}
+function step(dt){const r=growthRate();day+=dt;const{W,T}=env();const stress=(W<.1?.02:0)+(T>38||T<3?.03:0)+(W>.95?.01:0);plant.health=Math.max(0,Math.min(1,plant.health+(r>.2?.01:-.005)*dt-stress*dt));if(plant.health<=0){plant.stage='Wilted';return}plant.biomass+=r*plant.health*dt*.6;plant.size=Math.min(10,Math.log1p(plant.biomass)*2.2*genes.height);plant.stage=plant.size<.3?'Seed':plant.size<2?'Sprout':plant.size<5?'Seedling':plant.size<7.5?'Vegetative':'Flowering';if(plant.stage==='Flowering')plant.flowers=Math.min(40,plant.flowers+dt*.4*r);}
+function branch(x0,y0,len,ang,depth,max){if(depth>max||len<2)return;const a=ang*Math.PI/180;const x1=x0+Math.sin(a)*len,y1=y0-Math.cos(a)*len;x.strokeStyle=`hsl(30,40%,${22+depth*4}%)`;x.lineWidth=Math.max(1,(max-depth+1)*1.6);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();
+ if(depth>=max-1||depth>2){const h=plant.health;x.fillStyle=`hsl(${genes.leafHue-(1-h)*70},${50+h*30}%,${30+h*15}%)`;x.beginPath();x.ellipse(x1,y1,5,2.5,a,0,7);x.fill()}
+ if(depth===max&&plant.flowers>(x1*7+y1)%40){x.fillStyle=`hsl(${genes.flowerHue},80%,65%)`;x.beginPath();x.arc(x1,y1,4,0,7);x.fill()}
+ branch(x1,y1,len*genes.branch,ang-genes.angle,depth+1,max);branch(x1,y1,len*genes.branch,ang+genes.angle,depth+1,max);if(depth%2)branch(x1,y1,len*genes.branch*.8,ang,depth+1,max)}
+function draw(){const w=c.width=c.clientWidth,h=c.height=c.clientHeight;const{L}=env();const sky=x.createLinearGradient(0,0,0,h);sky.addColorStop(0,`hsl(210,50%,${6+L*30}%)`);sky.addColorStop(1,'#0b0f14');x.fillStyle=sky;x.fillRect(0,0,w,h);
+ x.fillStyle=`rgba(255,220,120,${L})`;x.beginPath();x.arc(w-70,60,26,0,7);x.fill();
+ const gy=h*.82;x.fillStyle='#3a2a1c';x.fillRect(0,gy,w,h-gy);x.fillStyle=`hsl(25,35%,${14+env().W*10}%)`;x.fillRect(0,gy,w,10);
+ if(plant.size<.3){x.fillStyle='#c9a46a';x.beginPath();x.ellipse(w/2,gy-2,6,4,0,0,7);x.fill()}else{const max=Math.min(8,Math.floor(plant.size));branch(w/2,gy,plant.size*Math.min(h,w)*.022,0,0,max)}
+ // roots
+ x.strokeStyle='#d8c39a55';x.lineWidth=1;for(let i=0;i<plant.size*2;i++){x.beginPath();x.moveTo(w/2,gy);x.quadraticCurveTo(w/2+(i%2?1:-1)*i*6,gy+20,w/2+(i%2?1:-1)*i*9,gy+10+i*4);x.stroke()}}
+function side(){const r=growthRate();$('side').innerHTML=`<h3 style="margin:0 0 6px">🌱 Plant Lab</h3>
+<div class=stat>Day: <b>${day.toFixed(1)}</b></div><div class=stat>Stage: <b>${plant.stage}</b></div><div class=stat>Health: <b>${(plant.health*100).toFixed(0)}%</b></div>
+<div class=stat>Biomass: <b>${plant.biomass.toFixed(1)} g</b></div><div class=stat>Growth rate: <b>${(r*100).toFixed(0)}%</b></div><div class=stat>Flowers: <b>${Math.floor(plant.flowers)}</b></div>
+<h4 style="margin:12px 0 4px">Genes</h4>Branching ${genes.branch.toFixed(2)}<br>Angle ${genes.angle.toFixed(0)}°<br>Height ×${genes.height.toFixed(2)}<br>Drought tol. ${(genes.droughtTol*100).toFixed(0)}%
+<h4 style="margin:12px 0 4px">Mutation log</h4>${genes.mutations.slice(0,10).join('<br>')||'<i>None yet — press Mutate</i>'}
+<h4 style="margin:12px 0 4px">💡 Science</h4>Growth = light × water × temperature × CO₂. Too little water or extreme heat stresses the plant. Mutations change traits — some help, some hurt.`}
+let last=performance.now();function loop(t){const dt=(t-last)/1000;last=t;if(run)step(dt*SPEEDS[$('sp').value]*.5);draw();side();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+const upd=()=>{$('spv').textContent=SPEEDS[$('sp').value]+'×';$('lv').textContent=$('light').value+'%';$('wv').textContent=$('water').value+'%';$('cv').textContent=$('co2').value+'ppm';$('tv').textContent=$('temp').value+'°C'};document.querySelectorAll('input').forEach(i=>i.oninput=upd);upd();
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'⏸ Pause':'▶ Play'};$('mut').onclick=mutate;$('reset').onclick=reset;
+</script></body></html>
