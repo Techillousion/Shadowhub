@@ -26,6 +26,7 @@ import { BroadcastOverlay } from "./components/BroadcastOverlay";
 import { RealNameGate } from "./components/RealNameGate";
 import { TerminalSquare } from "lucide-react";
 import { ShadeOS } from "./components/ShadeOS";
+import { Launcher } from "./components/launcher/Launcher";
 import { LearningMode } from "./components/learnmode/LearningMode";
 
 type Game = {
@@ -130,6 +131,7 @@ export default function App() {
   const [game, setGame] = useState<Game>(GAMES[0]);
   const [toast, setToast] = useState("");
   const [isAdminUser, setIsAdminUser] = useState(false);
+  const [launched, setLaunched] = useState(() => sessionStorage.getItem("sh-launched") === "1");
   const [learning, setLearning] = useState(() => localStorage.getItem("sh-learning") === "1");
   useEffect(() => { localStorage.setItem("sh-learning", learning ? "1" : "0"); }, [learning]);
   useEffect(() => {
@@ -279,6 +281,8 @@ export default function App() {
   };
 
   if (profile && !profile.realName) return <RealNameGate googleName={user.name || [user.firstName, user.lastName].filter(Boolean).join(" ")} onDone={load} />;
+
+  if (!launched) return <Launcher onEnter={() => { sessionStorage.setItem("sh-launched", "1"); setLaunched(true); }} />;
 
   return (
     <div className="min-h-screen text-foreground">

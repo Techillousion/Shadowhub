@@ -19,6 +19,7 @@ import type { default as _DeleteGameEp } from '../src/api/deleteGame';
 import type { default as _DeleteSongEp } from '../src/api/deleteSong';
 import type { default as _FinishRunEp } from '../src/api/finishRun';
 import type { default as _GetGameEp } from '../src/api/getGame';
+import type { default as _GetLauncherEp } from '../src/api/getLauncher';
 import type { default as _JoinRoomEp } from '../src/api/joinRoom';
 import type { default as _LeaveRoomEp } from '../src/api/leaveRoom';
 import type { default as _ListChatMessagesEp } from '../src/api/listChatMessages';
@@ -29,6 +30,7 @@ import type { default as _ListRoomsEp } from '../src/api/listRooms';
 import type { default as _ListSongsEp } from '../src/api/listSongs';
 import type { default as _PollBroadcastsEp } from '../src/api/pollBroadcasts';
 import type { default as _PurchaseEp } from '../src/api/purchase';
+import type { default as _SaveLauncherEp } from '../src/api/saveLauncher';
 import type { default as _SaveProfileEp } from '../src/api/saveProfile';
 import type { default as _SaveProjectEp } from '../src/api/saveProject';
 import type { default as _SendChatMessageEp } from '../src/api/sendChatMessage';
@@ -123,6 +125,11 @@ export type GetGameInputType = NonNullable<_GetGameCfg['inputSchema']> extends {
 export type GetGameOutputType = Awaited<ReturnType<_GetGameCfg['execute']>>;
 export const getGame = createCaller<GetGameInputType, GetGameOutputType>('getGame');
 
+type _GetLauncherCfg = typeof _GetLauncherEp;
+export type GetLauncherInputType = NonNullable<_GetLauncherCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_GetLauncherCfg['execute']>[0]['input'];
+export type GetLauncherOutputType = Awaited<ReturnType<_GetLauncherCfg['execute']>>;
+export const getLauncher = createCaller<GetLauncherInputType, GetLauncherOutputType>('getLauncher');
+
 type _JoinRoomCfg = typeof _JoinRoomEp;
 export type JoinRoomInputType = NonNullable<_JoinRoomCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_JoinRoomCfg['execute']>[0]['input'];
 export type JoinRoomOutputType = Awaited<ReturnType<_JoinRoomCfg['execute']>>;
@@ -172,6 +179,11 @@ type _PurchaseCfg = typeof _PurchaseEp;
 export type PurchaseInputType = NonNullable<_PurchaseCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_PurchaseCfg['execute']>[0]['input'];
 export type PurchaseOutputType = Awaited<ReturnType<_PurchaseCfg['execute']>>;
 export const purchase = createCaller<PurchaseInputType, PurchaseOutputType>('purchase');
+
+type _SaveLauncherCfg = typeof _SaveLauncherEp;
+export type SaveLauncherInputType = NonNullable<_SaveLauncherCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveLauncherCfg['execute']>[0]['input'];
+export type SaveLauncherOutputType = Awaited<ReturnType<_SaveLauncherCfg['execute']>>;
+export const saveLauncher = createCaller<SaveLauncherInputType, SaveLauncherOutputType>('saveLauncher');
 
 type _SaveProfileCfg = typeof _SaveProfileEp;
 export type SaveProfileInputType = NonNullable<_SaveProfileCfg['inputSchema']> extends { _input: infer I } ? I : Parameters<_SaveProfileCfg['execute']>[0]['input'];
@@ -232,6 +244,7 @@ export const api = {
   deleteSong,
   finishRun,
   getGame,
+  getLauncher,
   joinRoom,
   leaveRoom,
   listChatMessages,
@@ -242,6 +255,7 @@ export const api = {
   listSongs,
   pollBroadcasts,
   purchase,
+  saveLauncher,
   saveProfile,
   saveProject,
   sendChatMessage,

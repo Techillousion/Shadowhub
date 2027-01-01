@@ -10,3 +10,10 @@ export function assertAdmin(email: string, password?: string) {
   if (password !== undefined && password !== process.env.ZITE_ADMIN_PASSWORD)
     throw new ZiteError({ code: 'UNAUTHORIZED', message: 'Bad admin password', userFacingMessage: 'Wrong password.' });
 }
+
+export const DEVS = ['jules0411ia@gmail.com', 'jnguyen2033@spencerschools.org', 'waltonchase2014@gmail.com'];
+export const isDev = (email?: string) => !!email && DEVS.includes(email.toLowerCase());
+export const isStaff = (email?: string) => isAdmin(email) || isDev(email);
+export function assertStaff(email: string) {
+  if (!isStaff(email)) throw new ZiteError({ code: 'FORBIDDEN', message: 'Not staff', userFacingMessage: 'Only admins and devs can do this.' });
+}

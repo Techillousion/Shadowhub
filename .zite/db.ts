@@ -517,6 +517,22 @@ export type LearningProjectsRecordInput = {
   owner: string | string[] | null;
 };
 
+/** A record in the "Site Settings" table, as it is read back. */
+export type SiteSettingsRecordType = {
+  id: string;
+  /** Primary field. "Key" */
+  key?: string;
+  value?: string;
+  updatedBy?: string;
+};
+
+/** What you may write when creating or updating a record in the "Site Settings" table. */
+export type SiteSettingsRecordInput = {
+  key: string | null;
+  value: string | null;
+  updatedBy: string | null;
+};
+
 export interface ZiteAuthUser {
   id: string;
   name: string;
@@ -542,6 +558,7 @@ export const zite = {
   voiceSignals: createTableClient<VoiceSignalsRecordType, VoiceSignalsRecordInput>('VoiceSignals'), // "Voice Signals"
   broadcasts: createTableClient<BroadcastsRecordType, BroadcastsRecordInput>('Broadcasts'), // "Broadcasts"
   learningProjects: createTableClient<LearningProjectsRecordType, LearningProjectsRecordInput>('LearningProjects'), // "Learning Projects"
+  siteSettings: createTableClient<SiteSettingsRecordType, SiteSettingsRecordInput>('SiteSettings'), // "Site Settings"
   sql: createSqlClient(),
   auth: createAuthClient<ZiteAuthUser>(),
 };

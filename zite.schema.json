@@ -1431,6 +1431,41 @@
           }
         }
       ]
+    },
+    {
+      "id": "tcsf2WRJnYw",
+      "sdkName": "siteSettings",
+      "name": "Site Settings",
+      "primaryFieldId": "ff6jEFVw2Yd",
+      "fields": [
+        {
+          "id": "ff6jEFVw2Yd",
+          "sdkName": "key",
+          "definition": {
+            "name": "Key",
+            "type": "single_line_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "f3MjoHXTWr7",
+          "sdkName": "value",
+          "definition": {
+            "name": "Value",
+            "type": "long_text",
+            "template": {}
+          }
+        },
+        {
+          "id": "ftgsLnMu7CU",
+          "sdkName": "updatedBy",
+          "definition": {
+            "name": "Updated By",
+            "type": "email",
+            "template": {}
+          }
+        }
+      ]
     }
   ]
 }
